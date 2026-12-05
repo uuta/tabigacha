@@ -114,10 +114,16 @@
   .btn small { font-family: var(--body); font-weight: 900; font-size: 12px; letter-spacing: .12em; text-shadow: none; opacity: .9; }
   .btn:active { animation: none; transform: translateY(5px); box-shadow: 0 2px 0 var(--edge); }
   @keyframes halo { 50% { box-shadow: 0 7px 0 var(--edge), 0 0 28px var(--halo); } }
-  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: none;
-          padding: 16px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 40%); }
-  body.played .hero, body.played .masthead { display: none; }
-  body.played .dock { display: block; }
+  /* Two layouts, switched only by route() through body.view-place: home (hero, 10-pull grid, passport) or a place page (compact header, card) */
+  body.view-place :is(.masthead, .hero, .grid-wrap, .passport), body:not(.view-place) :is(.compact, .card-wrap, .after-card) { display: none; }
+  .compact { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 14px 0 4px; text-decoration: none; }
+  .mini-brain { width: 40px; height: 36px; overflow: visible; filter: drop-shadow(2px 3px 0 var(--navy)); }
+  .compact span { font: 400 26px/1.2 var(--display); color: var(--paper); rotate: -3deg;
+                  text-shadow: 2px 0 #07101f, -2px 0 #07101f, 0 2px #07101f, 0 -2px #07101f, 2px 2px #07101f, -2px 2px #07101f, 2px -2px #07101f, -2px -2px #07101f, 0 5px 0 var(--verm); }
+  .card-close { position: absolute; top: -12px; right: -8px; z-index: 4; width: 44px; height: 44px; border: 3px solid var(--navy); border-radius: 50%;
+                color: var(--navy); background: #fff; font: 400 22px/1 var(--display); box-shadow: 2px 3px 0 var(--navy); }
+  .after-card { margin-top: 22px; }
+  .after-card .btn { font-size: 21px; }
   @keyframes shine { to { background-position: 300% 0; } }
 
   /* The pull stage: 脳みそ君 on a dark overlay, promoted one rarity at a time */
@@ -167,7 +173,7 @@
                      60% { transform: translate(var(--q), 0); } 80% { transform: translate(calc(var(--q) * -.5), calc(var(--q) * .5)); } }
 
   /* Card: a boarding pass inside a rarity frame */
-  .card-wrap { position: relative; margin-top: 14px; scroll-margin-top: 70px; }
+  .card-wrap { position: relative; margin-top: 18px; }
   .rays { position: absolute; left: 50%; top: 40%; width: 900px; height: 900px; margin: -450px 0 0 -450px; z-index: -1; pointer-events: none;
           background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tone) 50%, transparent) 0 9deg, transparent 9deg 22deg);
           -webkit-mask: radial-gradient(circle, #000 15%, transparent 62%); mask: radial-gradient(circle, #000 15%, transparent 62%);
@@ -222,6 +228,7 @@
   /* Landing on someone's shared link: a banner above their card, and a way to start pulling yourself */
   .shared { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 10px 12px;
             border: 3px solid var(--navy); border-radius: 14px; background: var(--surface); box-shadow: 4px 5px 0 var(--navy); }
+  .shared[hidden] { display: none; }
   .shared p { margin: 0; font-weight: 900; }
   .shared .btn { flex: 0 0 auto; min-height: 52px; padding: 0 16px; font-size: 20px; }
   .toast { position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0; padding: 10px 18px; border-radius: 99px;
@@ -315,6 +322,7 @@
     <div class="track"><div id="fill" class="fill"></div></div>
   </header>
 
+  <a id="home-link" class="compact" href="/" aria-label="トップに戻る"><span>脳汁ジャーニー</span></a>
   <div class="masthead">
     <h1>脳汁<br>ジャーニー</h1>
     <p class="lead">行き先が決まらないなら、世界から一つ引こう。</p>
@@ -332,9 +340,10 @@
     <button id="flip-all" class="flip-all">全部めくる</button>
   </section>
 
-  <div id="shared" class="shared" hidden><p>だれかが引いた場所</p><button id="pull-yourself" class="btn one">自分も回す</button></div>
-  <div id="card-wrap" class="card-wrap" hidden>
+  <div id="shared" class="shared" hidden><p>シェアされた場所です</p><button id="pull-yourself" class="btn one">自分も回す</button></div>
+  <div id="card-wrap" class="card-wrap">
     <div class="rays"></div>
+    <button id="card-close" class="card-close" aria-label="とじてトップに戻る">×</button>
     <article id="card" class="card">
       <div class="inner">
         <div class="pass-head"><b>脳汁ジャーニー 搭乗券</b><span>BOARDING PASS</span></div>
@@ -370,6 +379,8 @@
     </article>
   </div>
 
+  <div class="pull-row after-card"><button class="btn one" data-pull="1"><small>1回</small>もう一回 回す</button><button id="to-top" class="btn ten">トップに戻る</button></div>
+
   <section class="passport">
     <h2>旅の記録 <small>PASSPORT · VISAS</small></h2>
     <p id="stats" class="stats"></p>
@@ -379,9 +390,6 @@
   </section>
 </main>
 
-<nav class="dock">
-  <div class="pull-row"><button class="btn one" data-pull="1"><small>1回</small>回す</button><button class="btn ten" data-pull="10"><small>まとめて</small>10連</button></div>
-</nav>
 
 <dialog id="rarity-help" class="help">
   <h2>等級のしくみ</h2>
@@ -419,6 +427,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+const BRAIN_OUTLINE = "M48 140 q-16 -30 10 -50 q0 -30 32 -32 q16 -20 40 -8 q24 -12 40 8 q30 4 26 34 q22 22 4 50 q4 28 -26 30 q-14 20 -40 10 q-22 14 -42 -2 q-30 4 -34 -24 q-14 -4 -10 -16z";
 // 脳みそ君, ported from mock/hero.html (concept D). Each copy gets its own symbol ids. Faces for each state: s-idle / s-pull / s-rev.
 function brainSvg(key) {
   return `<svg class="brain" viewBox="0 0 240 250" aria-hidden="true">
@@ -439,7 +448,7 @@ function brainSvg(key) {
     <g class="d-all">
       <path d="M100 196 L96 220 M140 196 L144 220" fill="none"/>
       <ellipse cx="88" cy="223" rx="13" ry="7" fill="#0b1b33"/><ellipse cx="152" cy="223" rx="13" ry="7" fill="#0b1b33"/>
-      <path d="M48 140 q-16 -30 10 -50 q0 -30 32 -32 q16 -20 40 -8 q24 -12 40 8 q30 4 26 34 q22 22 4 50 q4 28 -26 30 q-14 20 -40 10 q-22 14 -42 -2 q-30 4 -34 -24 q-14 -4 -10 -16z" fill="#ff5533"/>
+      <path d="${BRAIN_OUTLINE}" fill="#ff5533"/>
       <path d="M120 50 q-10 18 4 34 q-12 16 0 30 M70 92 q16 -4 22 10 M164 86 q-18 0 -20 16 M66 160 q14 -12 30 -2 M176 152 q-16 -12 -28 0 M150 178 q-4 -12 8 -18 M88 180 q4 -14 -8 -20" fill="none" class="thin"/>
       <path d="M74 70 q10 -6 18 -4" fill="none" class="nos"/>
       <path d="M50 150 q-18 6 -14 26" fill="none"/><path d="M190 150 q18 6 14 26" fill="none"/>
@@ -495,6 +504,8 @@ function brainSvg(key) {
   </svg>`;
 }
 document.querySelectorAll(".rig").forEach((rig, index) => rig.insertAdjacentHTML("beforeend", `${brainSvg(index)}<div class="bubble"></div>`));
+$("home-link").insertAdjacentHTML("afterbegin", `<svg class="mini-brain brain" viewBox="30 40 190 175" aria-hidden="true"><path d="${BRAIN_OUTLINE}" fill="#ff5533"/>
+  <circle cx="98" cy="124" r="14" fill="#fdf6e3"/><circle cx="142" cy="124" r="14" fill="#fdf6e3"/><circle cx="100" cy="122" r="7" fill="#0b1b33" class="nos"/><circle cx="144" cy="122" r="7" fill="#0b1b33" class="nos"/></svg>`);
 
 // ---- 脳みそ君's speech bubble and voice. public/voice/lines.json is the one list of lines (scripts/make_voice.py voices it). ----
 // The TV "voice changer": high (helium) unless the line says "voice": "low" in lines.json (low, slower and muffled).
@@ -547,7 +558,7 @@ async function say(situation) {
   if (situation !== "idle" || line.voice === "low" || Math.random() < IDLE_VOICE_CHANCE) speak(line);
 }
 (function chatter() {
-  if (!$("stage").classList.contains("on")) say("idle");
+  if (!$("stage").classList.contains("on") && !document.body.classList.contains("view-place")) say("idle");
   setTimeout(chatter, 4000 + Math.random() * 2000);
 })();
 
@@ -961,7 +972,10 @@ const VIEW_URLS = {
 };
 function showView(view) {
   document.querySelectorAll("[data-view]").forEach((button) => button.classList.toggle("on", button.dataset.view === view));
-  $("view-frame").src = VIEW_URLS[view](shownEntry);
+  // A fresh iframe instead of a new src: changing an iframe's src adds a browser-history entry and would break back/forward.
+  const frame = $("view-frame").cloneNode();
+  frame.src = VIEW_URLS[view](shownEntry);
+  $("view-frame").replaceWith(frame);
 }
 document.querySelectorAll("[data-view]").forEach((button) => { button.onclick = () => showView(button.dataset.view); });
 const copyRequests = new Map();
@@ -1040,7 +1054,6 @@ function showPhoto(url, alt) {
 function showCard(entry, pullResult) {
   shownEntry = entry;
   const card = $("card");
-  $("card-wrap").hidden = false;
   $("card-wrap").style.setProperty("--tone", TONE[entry.rarity]);
   $("card-wrap").style.setProperty("--rays", RAYS[entry.rarity]);
   card.className = "card";
@@ -1101,42 +1114,42 @@ function ensureCopy(entry) {
 // Opening a card from a pull, a 10-pull tag or a stamp gives it its own URL, /p/<QID>.
 function openCard(entry, pullResult) {
   showCard(entry, pullResult);
-  $("card-wrap").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   goTo(`/p/${entry.id}`);
 }
-const goTo = (path) => { if (location.pathname !== path) history.pushState(null, "", path); };
-
-// ---- Routes: "/" is home, "/p/<QID>" shows that place. Used on load (landing = someone's shared link) and on back/forward. ----
-const PLACE_PATH = /^\/p\/(Q\d+)$/;
-function closeCard() {
-  shownEntry = null;
-  $("card-wrap").hidden = true;
-  $("shared").hidden = true;
+// Every in-app navigation goes through route() too, so the page always matches the URL.
+function goTo(path) {
+  if (location.pathname !== path) history.pushState(null, "", path);
+  route();
 }
-async function route(landing = false) {
+
+// ---- Routes: "/" is home, "/p/<QID>" shows that place. route() alone decides what is shown, including the shared-link banner.
+// A history entry that was a direct landing on someone's link carries { shared: true }.
+const PLACE_PATH = /^\/p\/(Q\d+)$/;
+// Home is the top of the page; links and buttons that lead there use this.
+function goHome(event) {
+  event?.preventDefault();
+  goTo("/");
+  scrollTo({ top: 0, behavior: "auto" });
+}
+$("home-link").onclick = $("card-close").onclick = $("to-top").onclick = goHome;
+async function route() {
   const id = location.pathname.match(PLACE_PATH)?.[1];
-  if (!id) {
-    closeCard();
-    if (location.pathname !== "/") history.replaceState(null, "", "/"); // malformed /p/… links land on home
+  // A place you own shows your stored copy; anyone else's is shown as is, without adding it or granting XP.
+  const owned = id ? state.found.find((entry) => entry.id === id) : undefined;
+  const place = owned ?? (id ? await fetch(`/api/place?id=${id}`).then((response) => (response.ok ? response.json() : null), () => null) : null);
+  $("shared").hidden = !(place && !owned && history.state?.shared);
+  document.body.classList.toggle("view-place", Boolean(place));
+  if (!place) {
+    shownEntry = null;
+    if (location.pathname !== "/") history.replaceState(null, "", "/"); // unknown or malformed links land on plain home
     return;
   }
-  if (shownEntry?.id === id) return;
-  // A place you own shows your stored copy; anyone else's is shown as is, without adding it or granting XP.
-  const place = state.found.find((entry) => entry.id === id) ?? (await fetch(`/api/place?id=${id}`).then((response) => (response.ok ? response.json() : null), () => null));
-  if (!place) {
-    history.replaceState(null, "", "/"); // unknown place: plain home
-    return route();
-  }
-  showCard(place);
-  $("shared").hidden = !landing;
-  if (landing) say("shared");
+  if (shownEntry?.id !== place.id) showCard(place);
+  scrollTo({ top: 0, behavior: "auto" }); // the card starts right under the compact header
+  if (!$("shared").hidden) say("shared");
 }
-addEventListener("popstate", () => route());
-$("pull-yourself").onclick = () => {
-  goTo("/");
-  route();
-  scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-};
+addEventListener("popstate", route);
+$("pull-yourself").onclick = goHome;
 
 // ---- Share: the system share sheet where there is one, otherwise copy the link ----
 function toast(text) {
@@ -1175,7 +1188,6 @@ function flipTile(tile, big) {
 }
 
 function showTen(places, best) {
-  $("card-wrap").hidden = true;
   $("grid-wrap").hidden = false;
   $("flip-all").hidden = false;
   unflipped = places.map((place) => {
@@ -1287,7 +1299,6 @@ const PULLS = { 1: pullOne, 10: pullTen };
 const pullButtons = document.querySelectorAll("[data-pull]");
 async function pull(count) {
   goTo("/"); // "もう一回" leaves the current place's URL; the new card gets its own
-  $("shared").hidden = true;
   unlockAudio();
   if (locateOnFirstPull) locate();
   locateOnFirstPull = false;
@@ -1298,7 +1309,6 @@ async function pull(count) {
   pullButtons.forEach((button) => { button.disabled = true; });
   try {
     await PULLS[count]();
-    document.body.classList.add("played");
   } catch (error) {
     $("stage").className = "stage";
     $("error").textContent = `うまく引けませんでした。もう一度どうぞ。（${error.message}）`;
@@ -1311,7 +1321,8 @@ pullButtons.forEach((button) => { button.onclick = () => pull(button.dataset.pul
 renderLevel();
 renderCollection();
 locateOnLoad();
-route(true);
+if (PLACE_PATH.test(location.pathname)) history.replaceState({ shared: true }, "", location.pathname); // arrived on a shared link
+route();
 fetch("/api/map").then((response) => response.json()).then((points) => {
   atlas.points = points;
   renderCollection();

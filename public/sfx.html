@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脳汁ジャーニー 効果音の試聴</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; padding: 20px 16px 40px; color: #fdf6e3; background: #0b1b33; font: 500 15px/1.6 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  p { margin: 0 0 16px; opacity: .8; font-size: 13px; }
+  ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  button { width: 100%; min-height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; border: 3px solid #fdf6e3; border-radius: 12px;
+           font: inherit; font-weight: 900; color: #fdf6e3; background: none; cursor: pointer; }
+  button.playing { color: #0b1b33; background: #fdf6e3; }
+  small { font-weight: 500; opacity: .7; }
+  h2 { margin: 28px 0 8px; font-size: 18px; }
+  .voice { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .voice span { font-weight: 900; }
+  .voice button { width: auto; justify-content: center; }
+  .voice button.app { text-decoration: underline; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>効果音の試聴</h1>
+  <p>アプリと同じ音量そろえで鳴らします。もう一度押すと止まります。回すときの音楽は index.html の SPIN_SOUND で選びます（spin_a / spin_b / spin_c / spin_old）。</p>
+  <ul id="list"></ul>
+  <h2>脳みそ君の声</h2>
+  <p>高い声（1.45倍）か低い声（0.72倍、こもらせる）。lines.json で "voice": "low" のセリフはアプリでも低い声です。アプリで使う方に下線。</p>
+  <ul id="voices"></ul>
+</main>
+<script>
+// Same peak levelling as levelGain() and the same two voice effects as VOICE_EFFECTS in index.html; keep them in step.
+const VOICES = { high: { rate: 1.45, lowpassHz: 0 }, low: { rate: 0.72, lowpassHz: 1800 } };
+function levelGain(buffer) {
+  let peak = 0;
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    for (const sample of buffer.getChannelData(channel)) peak = Math.max(peak, Math.abs(sample));
+  }
+  return peak > 0 ? Math.min(8, 0.8 / peak) : 1;
+}
+
+let audio, playing = null;
+function stopPlaying() {
+  playing?.source.stop();
+  playing?.button.classList.remove("playing");
+  playing = null;
+}
+// The same per-sound trims as the app (sfx/trim.json): gain after levelling, and a high-shelf cut above 4 kHz.
+const trimsReady = fetch("sfx/trim.json").then((response) => response.json()).catch(() => ({}));
+async function audition(url, button, { rate = 1, lowpassHz = 0, trim = {} } = {}) {
+  const wasThis = playing?.button === button;
+  stopPlaying();
+  if (wasThis) return;
+  audio ??= new AudioContext();
+  const buffer = await fetch(url).then((response) => response.arrayBuffer()).then((data) => audio.decodeAudioData(data));
+  const source = audio.createBufferSource(), level = audio.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  level.gain.value = levelGain(buffer) * (trim.gain ?? 1);
+  const filters = [
+    lowpassHz && new BiquadFilterNode(audio, { type: "lowpass", frequency: lowpassHz }),
+    trim.highShelfDb && new BiquadFilterNode(audio, { type: "highshelf", frequency: 4000, gain: trim.highShelfDb }),
+  ].filter(Boolean);
+  [...filters, level].reduce((node, next) => node.connect(next), source).connect(audio.destination);
+  source.onended = () => { if (playing?.source === source) stopPlaying(); };
+  source.start();
+  button.classList.add("playing");
+  playing = { source, button };
+}
+
+fetch("sfx/index.json").then((response) => response.json()).then((names) => {
+  document.getElementById("list").replaceChildren(...names.map((name) => {
+    const item = document.createElement("li"), button = document.createElement("button"), file = document.createElement("small");
+    button.textContent = name;
+    file.textContent = `${name}.mp3`;
+    button.append(file);
+    button.onclick = async () => audition(`sfx/${name}.mp3`, button, { trim: (await trimsReady)[name] ?? {} });
+    item.append(button);
+    return item;
+  }));
+});
+
+function voiceButton(label, id, effect, usedInApp) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.classList.toggle("app", usedInApp);
+  button.onclick = () => audition(`voice/${id}.mp3`, button, effect);
+  return button;
+}
+fetch("voice/lines.json").then((response) => response.json()).then(({ situations }) => {
+  document.getElementById("voices").replaceChildren(...Object.entries(situations).flatMap(([situation, lines]) => lines.map((line) => {
+    const item = document.createElement("li"), text = document.createElement("span");
+    item.className = "voice";
+    text.textContent = `${line.text}`;
+    text.title = `${situation} / ${line.id}.mp3`;
+    const appVoice = line.voice ?? "high";
+    item.append(text, voiceButton("高い声", line.id, VOICES.high, appVoice === "high"), voiceButton("低い声", line.id, VOICES.low, appVoice === "low"));
+    return item;
+  })));
+});
+</script>
+</body>
+</html>

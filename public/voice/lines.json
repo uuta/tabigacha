@@ -1,0 +1,187 @@
+{
+  "situations": {
+    "idle": [
+      {
+        "id": "idle_01",
+        "text": "回して〜"
+      },
+      {
+        "id": "idle_02",
+        "text": "まだ？"
+      },
+      {
+        "id": "idle_03",
+        "text": "旅、キメたい…"
+      },
+      {
+        "id": "idle_04",
+        "text": "脳汁たりない…"
+      },
+      {
+        "id": "idle_05",
+        "text": "どこ行く？どこ行く？"
+      },
+      {
+        "id": "idle_06",
+        "text": "ついカッとなって回した",
+        "voice": "low"
+      },
+      {
+        "id": "idle_07",
+        "text": "反省はしていない",
+        "voice": "low"
+      },
+      {
+        "id": "idle_08",
+        "text": "旅に出たかっただけなんです",
+        "voice": "low"
+      }
+    ],
+    "pull_start": [
+      {
+        "id": "pull_start_01",
+        "text": "キタキタキタ！"
+      },
+      {
+        "id": "pull_start_02",
+        "text": "いくぞぉ！"
+      },
+      {
+        "id": "pull_start_03",
+        "text": "脳汁スタンバイ！"
+      }
+    ],
+    "step_r": [
+      {
+        "id": "step_r_01",
+        "text": "おっ？"
+      },
+      {
+        "id": "step_r_02",
+        "text": "おおっ！？"
+      }
+    ],
+    "step_sr": [
+      {
+        "id": "step_sr_01",
+        "text": "うひょ〜！"
+      },
+      {
+        "id": "step_sr_02",
+        "text": "光った！光った！"
+      },
+      {
+        "id": "step_sr_03",
+        "text": "脳汁じわじわ！"
+      }
+    ],
+    "step_ssr": [
+      {
+        "id": "step_ssr_01",
+        "text": "ウヒョーーー！！"
+      },
+      {
+        "id": "step_ssr_02",
+        "text": "脳汁ドバドバ！！"
+      },
+      {
+        "id": "step_ssr_03",
+        "text": "脳がとける〜！！"
+      }
+    ],
+    "result_n": [
+      {
+        "id": "result_n_01",
+        "text": "まあまあ！"
+      },
+      {
+        "id": "result_n_02",
+        "text": "渋いとこ来た！"
+      },
+      {
+        "id": "result_n_03",
+        "text": "これもまた旅！"
+      }
+    ],
+    "result_r": [
+      {
+        "id": "result_r_01",
+        "text": "いいじゃん！"
+      },
+      {
+        "id": "result_r_02",
+        "text": "行きたーい！"
+      },
+      {
+        "id": "result_r_03",
+        "text": "脳汁ちょい出た！"
+      }
+    ],
+    "result_sr": [
+      {
+        "id": "result_sr_01",
+        "text": "うひょ〜最高！"
+      },
+      {
+        "id": "result_sr_02",
+        "text": "これは行くしかない！"
+      },
+      {
+        "id": "result_sr_03",
+        "text": "脳汁あふれる〜！"
+      }
+    ],
+    "result_ssr": [
+      {
+        "id": "result_ssr_01",
+        "text": "ウヒョーーー！！伝説！！"
+      },
+      {
+        "id": "result_ssr_02",
+        "text": "脳汁ダム決壊！！"
+      },
+      {
+        "id": "result_ssr_03",
+        "text": "人生変わった！！"
+      }
+    ],
+    "duplicate": [
+      {
+        "id": "duplicate_01",
+        "text": "また会ったね"
+      },
+      {
+        "id": "duplicate_02",
+        "text": "デジャヴ！？"
+      },
+      {
+        "id": "duplicate_03",
+        "text": "運命かも…"
+      }
+    ],
+    "levelup": [
+      {
+        "id": "levelup_01",
+        "text": "レベルアップ！脳汁〜！"
+      },
+      {
+        "id": "levelup_02",
+        "text": "脳がひとまわり大きく！"
+      }
+    ],
+    "ten_start": [
+      {
+        "id": "ten_start_01",
+        "text": "10連！？正気！？"
+      },
+      {
+        "id": "ten_start_02",
+        "text": "脳汁もつかな！？"
+      },
+      {
+        "id": "ten_start_03",
+        "text": "全部まわせー！"
+      }
+    ]
+  }
+}

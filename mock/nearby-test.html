@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:12px;background:#f3ecd8;font-family:"Zen Kaku Gothic New",sans-serif;color:#0f1b33}
+.card{background:#fffdf5;border:3px solid #0f1b33;border-radius:16px;box-shadow:5px 5px 0 #0f1b33;padding:12px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:16px}.count{font-size:11px}
+.main{width:100%;height:120px;object-fit:cover;border:3px solid #0f1b33;border-radius:8px;box-sizing:border-box}
+</style><script src="../public/nearby.js"></script></head>
+<body>
+<script>
+var places = [
+  { name: '姫路城', lat: 34.8394, lon: 134.6939, image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Himeji_(6215279700).jpg' },
+  { name: 'ツィンギ・デ・ベマラ', lat: -18.67, lon: 44.75, image: '' },
+  { name: 'コンドアの岩絵遺跡', lat: -4.73, lon: 35.83, image: '' }
+];
+places.forEach(function (p) {
+  var card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<h2>' + p.name + '</h2><img class="main" alt=""><div class="nb"></div><div class="count"></div>';
+  document.body.appendChild(card);
+  var main = card.querySelector('.main'), nb = card.querySelector('.nb'), count = card.querySelector('.count');
+  if (p.image) main.src = p.image + '?width=600';
+  window.mountNearbyPhotos(nb, p, function (url) { main.src = url; });
+  setTimeout(function () {
+    count.textContent = 'photos: ' + nb.querySelectorAll('.nearby-thumb').length + ' / display: ' + (nb.style.display || 'shown');
+    var first = nb.querySelector('.nearby-thumb'); if (first && p.name === '姫路城') first.click();
+  }, 5000);
+});
+</script>
+</body></html>

@@ -43,7 +43,7 @@ npx wrangler deploy
 
 場所の一覧を作り直す場合: `python3 scripts/fetch_places.py data/places.json`
 
-効果音（ElevenLabs）を作る場合: `ELEVENLABS_API_KEY=... python3 scripts/make_sfx.py && npx wrangler deploy`。`public/sfx/` に mp3 と一覧 `index.json` を書き出す（既存のファイルは `--force` を付けない限り作り直さない）。ファイルがない効果音はシンセ音で鳴る。
+効果音と音楽（ElevenLabs）を作る場合: `ELEVENLABS_API_KEY=... python3 scripts/make_sfx.py && npx wrangler deploy`。`public/sfx/` に mp3 と一覧 `index.json` を書き出す（既存のファイルは `--force` を付けない限り作り直さない）。ファイルがない効果音はシンセ音で鳴る。聞き比べは `/sfx.html`。回すときの音楽は `public/index.html` の `SPIN_SOUND` 一行で切り替える。
 
 ## データの出典
 

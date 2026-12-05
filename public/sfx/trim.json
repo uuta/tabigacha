@@ -1,0 +1,4 @@
+{
+  "fanfare_sr": { "gain": 0.5, "highShelfDb": -5 },
+  "fanfare_ssr": { "gain": 0.5, "highShelfDb": -5 }
+}

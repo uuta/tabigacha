@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脳汁ジャーニー — hero character mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+  :root { --navy: #0b1b33; --ink: #07101f; --paper: #fdf6e3; --verm: #ff5533; --edge: #a3230b;
+          --display: "Dela Gothic One", "Hiragino Sans", sans-serif; --body: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050c18; color: var(--paper); font-family: var(--body); font-weight: 500; }
+  header.page { max-width: 1640px; margin: 0 auto; padding: 18px 16px 4px; }
+  header.page h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 20px; }
+  header.page p { margin: 4px 0 0; font-size: 13px; opacity: .75; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 380px)); justify-content: center; gap: 18px; padding: 16px; }
+  .panel { position: relative; overflow: hidden; border-radius: 22px; padding: 14px 16px 26px; text-align: center;
+           background: radial-gradient(#fdf6e31c 1.2px, transparent 1.6px) 0 0 / 14px 14px, var(--navy); outline: 2px solid #fdf6e322; }
+  .tag { display: flex; gap: 10px; align-items: baseline; text-align: left; margin-bottom: 6px; }
+  .tag b { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 0 8px; }
+  .tag span { font-weight: 900; font-size: 17px; }
+  .joke { text-align: left; margin: 0 0 6px; font-size: 13px; line-height: 1.45; opacity: .8; min-height: 38px; }
+  .levelbar { display: flex; gap: 8px; align-items: baseline; font-size: 12px; font-weight: 700; opacity: .75; }
+  .levelbar i { flex: 1; height: 4px; background: #f3e9d21f; position: relative; top: -3px; }
+  .levelbar i::after { content: ""; position: absolute; inset: 0 62% 0 0; background: var(--verm); }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.02; margin: 16px 0 4px; color: var(--paper); transform: rotate(-4deg);
+       text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink), 0 8px 0 var(--verm); }
+  h1 small { display: block; font-size: 34px; }
+  .stage { position: relative; width: 260px; height: 270px; margin: 0 auto; }
+  .stage svg.hero { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(5px 7px 0 var(--verm)); }
+  .aura { position: absolute; left: 50%; top: 46%; width: 300px; aspect-ratio: 1; translate: -50% -50%; opacity: 0;
+          clip-path: polygon(50% 0%, 56.6% 16.7%, 69.1% 3.8%, 68.9% 21.7%, 85.4% 14.6%, 78.3% 31.1%, 96.2% 30.9%, 83.3% 43.4%, 100% 50%, 83.3% 56.6%, 96.2% 69.1%, 78.3% 68.9%, 85.4% 85.4%, 68.9% 78.3%, 69.1% 96.2%, 56.6% 83.3%, 50% 100%, 43.4% 83.3%, 30.9% 96.2%, 31.1% 78.3%, 14.6% 85.4%, 21.7% 68.9%, 3.8% 69.1%, 16.7% 56.6%, 0% 50%, 16.7% 43.4%, 3.8% 30.9%, 21.7% 31.1%, 14.6% 14.6%, 31.1% 21.7%, 30.9% 3.8%, 43.4% 16.7%); }
+  .panel[data-state=pulling] .aura { animation: auraSpin 1.2s linear infinite, auraTone 2.5s steps(1) forwards; }
+  @keyframes auraSpin { to { rotate: 360deg; } }
+  @keyframes auraTone { 0% { opacity: .55; background: #4da3ff; } 40% { opacity: .7; background: #ffc83d; }
+                        72%, 100% { opacity: .8; background: conic-gradient(#e86a8a, #e8c873, #7fd1b9, #6fa8dc, #b48ad6, #e86a8a); } }
+  .pull-row { display: flex; gap: 12px; margin-top: 18px; }
+  .btn { flex: 1; min-height: 64px; border: 0; border-radius: 18px; font-family: var(--display); font-size: 28px; line-height: 1.05; cursor: pointer;
+         color: var(--paper); background: var(--verm); text-shadow: 0 2px 0 var(--edge); box-shadow: 0 7px 0 var(--edge); }
+  .btn small { display: block; font-family: var(--body); font-weight: 900; font-size: 11px; letter-spacing: .12em; text-shadow: none; }
+  .btn.ten { background: var(--navy); border: 4px solid var(--paper); box-shadow: 0 7px 0 var(--paper); text-shadow: none; }
+  .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--edge); }
+  .state-pill { position: absolute; right: 14px; top: 16px; font-size: 11px; font-weight: 900; letter-spacing: .1em; padding: 2px 8px; border-radius: 99px; background: #fdf6e322; }
+
+  /* ---- shared SVG vocabulary ---- */
+  .ol, .hero path, .hero circle, .hero ellipse, .hero rect, .hero polygon { stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .hero .thin { stroke-width: 3.5; }
+  .hero .nos { stroke: none; }
+  .hero text { font-family: var(--display); stroke: var(--ink); stroke-width: 5; paint-order: stroke; fill: var(--paper); }
+  .hero g, .hero use, .hero path, .hero ellipse, .hero circle { transform-box: fill-box; transform-origin: center; }
+  .panel:not([data-state=pulling]) .s-pull, .panel:not([data-state=reveal]) .s-rev,
+  .panel:not([data-state=idle]) .s-idle, .panel[data-state=idle] .s-pr, .panel[data-state=pulling] .s-npull,
+  .panel[data-state=reveal] .s-nrev { display: none; }
+  /* Reveal burst + card, shared by all four */
+  .panel[data-state=reveal] .burstg { animation: burst .5s cubic-bezier(.2,1.6,.4,1) both, spinSlow 6s linear .5s infinite; }
+  @keyframes burst { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1); } }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  .panel[data-state=reveal] .cardg { animation: var(--card-anim, cardPop) .75s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes cardPop { from { transform: translate(0, 60px) scale(.2) rotate(-30deg); } to { transform: none; } }
+
+  /* ---- A: globe ---- */
+  .panel[data-state=idle] .a-all { animation: aBob 1.6s ease-in-out infinite; }
+  @keyframes aBob { 0%, 100% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-10px) scale(.96, 1.04); } 90% { transform: translateY(2px) scale(1.06, .94); } }
+  .panel[data-state=idle] .a-eyes { animation: blink 3.4s infinite; transform-origin: center; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .panel[data-state=idle] .a-pupils { animation: look 4s ease-in-out infinite; }
+  @keyframes look { 0%, 20% { transform: translate(0, 0); } 30%, 50% { transform: translate(-6px, -2px); } 60%, 80% { transform: translate(6px, -1px); } 90% { transform: translate(0, 3px); } }
+  .panel[data-state=idle] .a-land { animation: landSpin 9s linear infinite; }
+  .panel[data-state=idle] .a-armR { animation: wave 1.6s ease-in-out infinite; transform-origin: 0% 100%; }
+  @keyframes wave { 50% { transform: rotate(-24deg); } }
+  @keyframes landSpin { to { transform: translateX(-124px); } }
+  .a-land { transform-box: view-box !important; transform-origin: 0 0 !important; }
+  .panel[data-state=pulling] .a-land { animation: landSpin .22s linear infinite; }
+  .panel[data-state=pulling] .a-all { animation: aSpinOut 2.5s cubic-bezier(.5,0,.5,1) both; }
+  @keyframes aSpinOut { 0% { transform: none; } 12% { transform: translateY(10px) scale(1.15, .8); } 20% { transform: translateY(-22px) scale(.9, 1.12) rotate(-14deg); }
+    30%, 50%, 70%, 90% { transform: translateY(-26px) rotate(16deg) scale(1.05, .95); } 40%, 60%, 80% { transform: translateY(-20px) rotate(-16deg) scale(.95, 1.05); } 100% { transform: translateY(0) rotate(0); } }
+  .panel[data-state=pulling] .a-legL { animation: flail .14s linear infinite alternate; transform-origin: 50% 0%; }
+  .panel[data-state=pulling] .a-legR { animation: flail .14s linear infinite alternate-reverse; transform-origin: 50% 0%; }
+  .panel[data-state=pulling] .a-armL, .panel[data-state=pulling] .a-armR { animation: flail .11s linear infinite alternate; transform-origin: 50% 100%; }
+  @keyframes flail { from { transform: rotate(-42deg); } to { transform: rotate(42deg); } }
+  .a-spiral { animation: spinFast .5s linear infinite; }
+  @keyframes spinFast { to { transform: rotate(360deg); } }
+  .panel[data-state=pulling] .sweat { animation: sweat .6s ease-out infinite; }
+  .sweat:nth-of-type(2) { animation-delay: -.2s !important; } .sweat:nth-of-type(3) { animation-delay: -.4s !important; }
+  @keyframes sweat { from { transform: translate(0, 0) scale(.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; } }
+  .panel[data-state=reveal] .a-all { animation: dizzy .9s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes dizzy { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  .panel[data-state=reveal] .a-stars { animation: spinSlow 1.4s linear infinite; }
+  .panel[data-state=reveal] .a-mouth-spit { animation: spit .35s ease-out both; }
+  @keyframes spit { from { transform: scale(.3); } 60% { transform: scale(1.5, 1.2); } to { transform: scale(1); } }
+  #pA { --card-anim: aCard; }
+  @keyframes aCard { from { transform: translate(-60px, 90px) scale(.15) rotate(-90deg); } 70% { transform: translate(4px, -8px) scale(1.1) rotate(8deg); } to { transform: rotate(6deg); } }
+
+  /* ---- B: darts ---- */
+  .b-dart { transform-box: view-box !important; transform-origin: 0 0 !important; transform: translate(146px, 166px) rotate(38deg); }
+  .panel[data-state=idle] .b-dart { animation: bAim 1.8s ease-in-out infinite; }
+  @keyframes bAim { 0%, 100% { transform: translate(146px, 166px) rotate(38deg); } 25% { transform: translate(140px, 160px) rotate(32deg); } 50% { transform: translate(148px, 170px) rotate(44deg); } 75% { transform: translate(143px, 156px) rotate(36deg); } }
+  .panel[data-state=idle] .b-hand { animation: bHand 1.8s ease-in-out infinite; }
+  @keyframes bHand { 25% { transform: translate(-6px, -6px); } 50% { transform: translate(2px, 4px); } 75% { transform: translate(-3px, -10px); } }
+  .panel[data-state=idle] .b-pupils { animation: nervous 2.2s steps(1) infinite; }
+  @keyframes nervous { 0% { transform: translate(-3px, -3px); } 30% { transform: translate(3px, 2px); } 38% { transform: translate(-3px, -3px); } 70% { transform: translate(2px, -3px); } }
+  .panel[data-state=idle] .b-dartbody { animation: tremble .09s linear infinite alternate; }
+  @keyframes tremble { to { transform: translate(.8px, -.8px); } }
+  .panel[data-state=pulling] .b-dart, .panel[data-state=reveal] .b-dart { animation: bFly 2.5s linear both; }
+  .panel[data-state=reveal] .b-dart { animation: none; transform: translate(98px, 82px) rotate(36deg); }
+  @keyframes bFly {
+    0% { transform: translate(146px, 166px) rotate(38deg); }
+    22% { transform: translate(170px, 196px) rotate(60deg) scale(1.1, .85); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+    30% { transform: translate(140px, 150px) rotate(20deg) scale(.9, 1.15); }
+    38% { transform: translate(130px, 70px) rotate(-30deg); }
+    46% { transform: translate(52px, 40px) rotate(80deg); }
+    54% { transform: translate(40px, 120px) rotate(160deg); }
+    62% { transform: translate(150px, 40px) rotate(-10deg); }
+    72% { transform: translate(98px, 82px) rotate(36deg) scale(1.2, .8); }
+    76% { transform: translate(98px, 82px) rotate(12deg); } 80% { transform: translate(98px, 82px) rotate(56deg); }
+    84% { transform: translate(98px, 82px) rotate(22deg); } 88% { transform: translate(98px, 82px) rotate(46deg); }
+    92% { transform: translate(98px, 82px) rotate(30deg); } 100% { transform: translate(98px, 82px) rotate(36deg); } }
+  .panel[data-state=pulling] .b-hand { animation: bThrow 2.5s ease-in-out both; }
+  @keyframes bThrow { 20% { transform: translate(26px, 26px) rotate(14deg); } 28% { transform: translate(-30px, -36px) rotate(-30deg); } 45% { transform: translate(-10px, -10px) rotate(-10deg); } 100% { transform: translate(0, 0); } }
+  .panel[data-state=pulling] .b-board { animation: jiggle 2.5s linear both; transform-origin: 50% 100%; }
+  @keyframes jiggle { 0%, 71% { transform: none; } 74% { transform: scale(1.08, .9) translateX(-4px); } 78% { transform: scale(.94, 1.08) rotate(-3deg); }
+    82% { transform: scale(1.04, .96) rotate(2deg); } 86% { transform: scale(.98, 1.03) rotate(-1deg); } 92%, 100% { transform: none; } }
+  .panel[data-state=pulling] .b-scream { animation: scream 2.5s linear both; }
+  @keyframes scream { 0%, 30% { opacity: 0; transform: scale(.3); } 34% { opacity: 1; transform: scale(1.1); } 40%, 66% { opacity: 1; transform: scale(1) rotate(-6deg); } 70%, 100% { opacity: 0; } }
+  .panel[data-state=pulling] .b-boing { animation: boing 2.5s linear both; }
+  @keyframes boing { 0%, 71% { opacity: 0; transform: scale(.2); } 75% { opacity: 1; transform: scale(1.3) rotate(8deg); } 82%, 94% { opacity: 1; transform: scale(1) rotate(-4deg); } 100% { opacity: 0; } }
+  .panel[data-state=pulling] .b-eyes-fly { animation: bigEyes .12s linear infinite alternate; }
+  @keyframes bigEyes { to { transform: scale(1.15); } }
+  #pB { --card-anim: cardPop; }
+
+  /* ---- C: suitcase ---- */
+  .panel[data-state=idle] .c-footR { animation: tap .42s ease-in-out infinite; transform-origin: 20% 90%; }
+  @keyframes tap { 50% { transform: rotate(-24deg); } }
+  .panel[data-state=idle] .c-body { animation: huff 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes huff { 0%, 70%, 100% { transform: none; } 78% { transform: scale(1.05, .95); } 86% { transform: scale(.97, 1.04); } }
+  .panel[data-state=idle] .c-bubble { animation: bubble 3.2s ease-in-out infinite; transform-origin: 0% 100%; }
+  @keyframes bubble { 0%, 60%, 100% { opacity: 0; transform: scale(.4); } 70%, 92% { opacity: 1; transform: scale(1); } }
+  .panel[data-state=idle] .c-pupils { animation: cLook 3.2s steps(1) infinite; }
+  @keyframes cLook { 0% { transform: translate(5px, 0); } 40% { transform: translate(-4px, 3px); } 70% { transform: translate(0, -3px); } }
+  .panel[data-state=pulling] .c-body { animation: cShake 2.5s linear both; transform-origin: 50% 100%; }
+  @keyframes cShake { 0% { transform: none; } 10% { transform: scale(1.12, .84); }
+    14%, 22%, 30%, 38%, 46%, 54%, 62%, 70%, 78%, 86% { transform: translate(-6px, -4px) rotate(-5deg) scale(1.14, .94); }
+    18%, 26%, 34%, 42%, 50%, 58%, 66%, 74%, 82%, 90% { transform: translate(6px, -2px) rotate(5deg) scale(.92, 1.12); } 100% { transform: scale(1.2, .9); } }
+  .panel[data-state=pulling] .c-lid { animation: lidRattle .16s linear infinite alternate; transform-origin: 10% 100%; }
+  @keyframes lidRattle { to { transform: translateY(-6px) rotate(-6deg); } }
+  .panel[data-state=pulling] .c-item { animation: fling 1s cubic-bezier(.2,.7,.4,1) infinite; opacity: 0; }
+  .c-item:nth-of-type(2) { animation-delay: .25s !important; } .c-item:nth-of-type(3) { animation-delay: .5s !important; } .c-item:nth-of-type(4) { animation-delay: .75s !important; }
+  @keyframes fling { 0% { opacity: 1; transform: translate(0, 0) scale(.3) rotate(0); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r)); } }
+  .panel[data-state=reveal] .c-lid { animation: lidOpen .45s cubic-bezier(.2,1.6,.4,1) both; transform-origin: 3% 100%; }
+  @keyframes lidOpen { to { transform: rotate(-72deg); } }
+  .panel[data-state=reveal] .c-body { animation: cPop .5s ease-out both; transform-origin: 50% 100%; }
+  @keyframes cPop { 0% { transform: scale(1.2, .85); } 40% { transform: scale(.9, 1.1); } 100% { transform: none; } }
+  #pC { --card-anim: cCard; }
+  @keyframes cCard { from { transform: translate(0, 90px) scale(.2) rotate(40deg); } 60% { transform: translate(0, -24px) rotate(-12deg); } to { transform: rotate(-5deg); } }
+
+  /* ---- D: brain ---- */
+  .panel[data-state=idle] .d-all { animation: dHop .9s cubic-bezier(.3,0,.5,1) infinite; transform-origin: 50% 100%; }
+  @keyframes dHop { 0%, 100% { transform: scale(1.08, .92); } 40% { transform: translateY(-20px) scale(.94, 1.07); } 60% { transform: translateY(-22px) rotate(3deg); } }
+  .panel[data-state=idle] .d-drip { animation: drip 1.8s ease-in infinite; }
+  @keyframes drip { 0%, 40% { transform: translateY(0) scale(.6); opacity: 1; } 100% { transform: translateY(54px) scale(1, 1.3); opacity: 0; } }
+  .panel[data-state=idle] .d-pupils { animation: sparkle 1.8s ease-in-out infinite; }
+  @keyframes sparkle { 50% { transform: scale(1.2); } }
+  .panel[data-state=pulling] .d-all { animation: dBuzz 2.5s linear both; transform-origin: 50% 100%; }
+  @keyframes dBuzz { 0% { transform: none; } 15% { transform: scale(1.18, .78); }
+    20%, 30%, 40%, 50%, 60%, 70%, 80% { transform: translate(-5px, -6px) scale(1.06, 1.06) rotate(-4deg); }
+    25%, 35%, 45%, 55%, 65%, 75%, 85% { transform: translate(5px, -2px) scale(1.1, 1.02) rotate(4deg); } 95% { transform: scale(1.3, 1.25); } 100% { transform: scale(1.35, 1.3); } }
+  .panel[data-state=pulling] .d-heart { animation: thump .25s ease-in-out infinite alternate; }
+  @keyframes thump { to { transform: scale(1.35); } }
+  .panel[data-state=pulling] .d-squirt { animation: squirt .5s ease-out infinite; }
+  .d-squirt:nth-of-type(2) { animation-delay: -.12s !important; } .d-squirt:nth-of-type(3) { animation-delay: -.25s !important; }
+  .d-squirt:nth-of-type(4) { animation-delay: -.37s !important; } .d-squirt:nth-of-type(5) { animation-delay: -.06s !important; }
+  @keyframes squirt { from { transform: translate(0, 0) scale(.3); opacity: 1; } 70% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; } }
+  .panel[data-state=pulling] .d-tongue { animation: flap .1s linear infinite alternate; transform-origin: 50% 0%; }
+  @keyframes flap { to { transform: rotate(14deg) scaleY(1.2); } }
+  .panel[data-state=reveal] .d-all { animation: dPop .6s cubic-bezier(.2,1.6,.4,1) both; transform-origin: 50% 100%; }
+  @keyframes dPop { 0% { transform: scale(1.4, 1.3); } 30% { transform: scale(.8, 1.2) translateY(-20px); } 100% { transform: none; } }
+  .panel[data-state=reveal] .d-geyser { animation: geyser .6s cubic-bezier(.2,1.4,.4,1) both; transform-origin: 50% 100%; }
+  @keyframes geyser { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  #pD { --card-anim: dCard; }
+  @keyframes dCard { from { transform: translate(0, 110px) scale(.3); } 65% { transform: translate(0, -18px) scale(1.08) rotate(-8deg); } to { transform: rotate(4deg); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+<header class="page">
+  <h2>脳汁ジャーニー — ヒーローキャラ案 A〜D</h2>
+  <p>各パネルの「回す」を押すと idle → pulling（約2.5秒）→ reveal → idle。URL に ?state=pulling / ?state=reveal を付けると全パネルをその状態で止めて表示。</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="burst" viewBox="-60 -60 120 120" overflow="visible"><polygon id="burstPoly" fill="#fdf6e3" stroke="#07101f" stroke-width="5" stroke-linejoin="round"/><circle r="22" fill="#ff5533" stroke="none"/></symbol>
+    <symbol id="card" viewBox="-4 -4 68 88" overflow="visible">
+      <rect x="0" y="0" width="60" height="80" rx="8" fill="#fdf6e3" stroke="#07101f" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M2.5 22 V8 a5.5 5.5 0 0 1 5.5 -5.5 H52 a5.5 5.5 0 0 1 5.5 5.5 V22 Z" fill="#ff5533" stroke="none"/>
+      <line x1="2" y1="22" x2="58" y2="22" stroke="#07101f" stroke-width="4"/>
+      <text x="30" y="16.5" font-size="10" text-anchor="middle" fill="#fdf6e3" font-family="Dela Gothic One" stroke="none">世界遺産</text>
+      <text x="30" y="64" font-size="36" text-anchor="middle" fill="#0b1b33" font-family="Dela Gothic One" stroke="none">?</text>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+
+<!-- ================= A ================= -->
+<section class="panel" id="pA" data-state="idle">
+  <div class="tag"><b>A</b><span>顔つきの地球儀</span></div>
+  <p class="joke">地球が自分で回りすぎて目がグルグル。フラフラになって行き先チケットを「おえっ」と吐き出す。</p>
+  <div class="levelbar">Lv.7<i></i>320 / 500</div>
+  <h1>脳汁<small>ジャーニー</small></h1>
+  <div class="stage"><div class="aura"></div>
+    <svg class="hero" viewBox="0 0 240 250">
+      <defs><clipPath id="aClip"><circle cx="120" cy="118" r="60" stroke="none"/></clipPath>
+        <g id="aTile"><path d="M64 76 q16 -16 36 -6 q10 10 0 22 q-6 14 -20 10 q-18 -6 -16 -26z" fill="#ff5533" class="thin"/>
+          <path d="M82 128 q12 -4 16 10 q2 18 -10 30 q-10 -10 -6 -40z" fill="#ff5533" class="thin"/>
+          <path d="M128 64 q22 -8 38 4 q10 12 -6 18 q-10 2 -14 14 q-14 -4 -18 -36z" fill="#ff5533" class="thin"/>
+          <path d="M146 122 q16 -6 24 8 q-2 16 -18 18 q-10 -10 -6 -26z" fill="#ff5533" class="thin"/></g></defs>
+      <g class="a-all">
+        <g class="a-legL"><path d="M102 176 L96 212" fill="none"/><ellipse cx="88" cy="216" rx="15" ry="8" fill="#ff5533"/></g>
+        <g class="a-legR"><path d="M138 176 L144 212" fill="none"/><ellipse cx="152" cy="216" rx="15" ry="8" fill="#ff5533"/></g>
+        <g class="a-armL"><path d="M62 128 Q42 126 36 104" fill="none"/><circle cx="35" cy="100" r="8" fill="#fdf6e3"/></g>
+        <g class="a-armR"><path d="M178 128 Q198 126 204 104" fill="none"/><circle cx="205" cy="100" r="8" fill="#fdf6e3"/></g>
+        <circle cx="120" cy="118" r="62" fill="#fdf6e3"/>
+        <g clip-path="url(#aClip)"><g class="a-land"><use href="#aTile"/><use href="#aTile" x="124"/></g></g>
+        <circle cx="120" cy="118" r="62" fill="none"/>
+        <!-- normal eyes -->
+        <g class="a-eyes s-idle">
+          <ellipse cx="100" cy="110" rx="14" ry="18" fill="#fdf6e3"/><ellipse cx="140" cy="110" rx="14" ry="18" fill="#fdf6e3"/>
+          <g class="a-pupils"><circle cx="102" cy="114" r="7" fill="#0b1b33" class="nos"/><circle cx="142" cy="114" r="7" fill="#0b1b33" class="nos"/>
+            <circle cx="104" cy="111" r="2.4" fill="#fdf6e3" class="nos"/><circle cx="144" cy="111" r="2.4" fill="#fdf6e3" class="nos"/></g>
+        </g>
+        <!-- spiral eyes -->
+        <g class="s-pr">
+          <ellipse cx="100" cy="110" rx="15" ry="18" fill="#fdf6e3"/><ellipse cx="140" cy="110" rx="15" ry="18" fill="#fdf6e3"/>
+          <path class="a-spiral thin" fill="none" d="M100 110 m-1 0 a2 2 0 1 1 3 0 a5 5 0 1 1 -8 0 a8 8 0 1 1 14 0 a11 11 0 1 1 -20 0"/>
+          <path class="a-spiral thin" fill="none" d="M140 110 m-1 0 a2 2 0 1 1 3 0 a5 5 0 1 1 -8 0 a8 8 0 1 1 14 0 a11 11 0 1 1 -20 0"/>
+        </g>
+        <ellipse cx="84" cy="134" rx="7" ry="4" fill="#ff5533" class="nos" opacity=".8"/><ellipse cx="156" cy="134" rx="7" ry="4" fill="#ff5533" class="nos" opacity=".8"/>
+        <path class="s-idle" d="M110 140 Q120 150 130 140" fill="none"/>
+        <ellipse class="s-pull" cx="120" cy="146" rx="9" ry="11" fill="#0b1b33"/>
+        <g class="s-rev a-mouth-spit"><ellipse cx="120" cy="146" rx="12" ry="8" fill="#0b1b33"/><path d="M114 148 q6 6 12 0" fill="#ff5533" class="nos"/></g>
+        <!-- sweat -->
+        <g class="s-pull">
+          <path class="sweat" style="--dx:-40px;--dy:-30px" d="M60 80 q-6 10 0 14 q6 -4 0 -14z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="sweat" style="--dx:44px;--dy:-36px" d="M180 76 q-6 10 0 14 q6 -4 0 -14z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="sweat" style="--dx:50px;--dy:10px" d="M184 112 q-6 10 0 14 q6 -4 0 -14z" fill="#fdf6e3" stroke-width="3"/>
+        </g>
+      </g>
+      <g class="s-rev a-stars"><path d="M120 30 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fdf6e3" stroke-width="3"/>
+        <path d="M70 52 l3 6 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1z" fill="#ff5533" stroke-width="3"/>
+        <path d="M168 50 l3 6 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1z" fill="#fdf6e3" stroke-width="3"/></g>
+      <g class="s-rev"><g class="burstg"><use href="#burst" x="150" y="0" width="90" height="90"/></g>
+        <g class="cardg"><use href="#card" x="166" y="6" width="58" height="76"/></g></g>
+    </svg>
+  </div>
+  <div class="pull-row"><button class="btn go">回す<small>1回</small></button><button class="btn ten">10連<small>まとめて</small></button></div>
+  <span class="state-pill">IDLE</span>
+</section>
+
+<!-- ================= B ================= -->
+<section class="panel" id="pB" data-state="idle">
+  <div class="tag"><b>B</b><span>ビビりダーツ</span></div>
+  <p class="joke">投げられるダーツ本人が高所恐怖症。「ひぇぇ〜」とヨロヨロ飛んで地図にボヨンと刺さった所が行き先。</p>
+  <div class="levelbar">Lv.7<i></i>320 / 500</div>
+  <h1>脳汁<small>ジャーニー</small></h1>
+  <div class="stage"><div class="aura"></div>
+    <svg class="hero" viewBox="0 0 240 250">
+      <g class="b-board">
+        <path d="M70 170 L58 214 M170 170 L182 214" fill="none"/>
+        <rect x="14" y="20" width="212" height="150" rx="18" fill="#0b1b33"/>
+        <rect x="26" y="32" width="188" height="126" rx="10" fill="#fdf6e3" class="thin"/>
+        <path d="M40 54 q22 -14 46 -2 q8 14 -4 24 q-4 18 -18 18 q-8 20 -2 34 q-14 4 -18 -16 q-10 -12 -6 -26 q-10 -10 2 -32z" fill="#ff5533" class="thin"/>
+        <path d="M104 48 q14 -8 26 0 q4 10 -6 14 q8 12 6 26 q-8 18 -18 22 q-12 -12 -6 -30 q-10 -12 -2 -32z" fill="#ff5533" class="thin"/>
+        <path d="M140 46 q30 -8 58 6 q8 14 -8 20 q-6 14 -20 10 q-10 10 -20 2 q-14 -14 -10 -38z" fill="#ff5533" class="thin"/>
+        <path d="M168 110 q16 -6 28 4 q2 14 -14 18 q-14 -6 -14 -22z" fill="#ff5533" class="thin"/>
+        <circle cx="98" cy="82" r="5" fill="none" class="thin" opacity=".35"/>
+      </g>
+      <text class="b-scream s-pull" x="20" y="206" font-size="24" transform="rotate(-8 60 200)">ひぇぇ〜</text>
+      <text class="b-boing s-pull" x="118" y="40" font-size="22">ボヨン!</text>
+      <g class="s-rev"><g class="burstg"><use href="#burst" x="58" y="42" width="80" height="80"/></g></g>
+      <!-- dart drawn with its tip at 0,0 pointing to -x -->
+      <g class="b-dart"><g transform="scale(1.4)"><g class="b-dartbody">
+        <path d="M0 0 L16 -3 L16 3 Z" fill="#0b1b33" stroke-width="3"/>
+        <rect x="14" y="-9" width="40" height="18" rx="9" fill="#ff5533" stroke-width="4"/>
+        <path d="M52 -2 L72 -18 L78 -14 L64 0 L78 14 L72 18 L52 2 Z" fill="#fdf6e3" stroke-width="4"/>
+        <g class="b-eyes-fly">
+          <circle cx="28" cy="-2" r="6.5" fill="#fdf6e3" stroke-width="3"/><circle cx="42" cy="-2" r="6.5" fill="#fdf6e3" stroke-width="3"/>
+          <g class="b-pupils"><circle cx="28" cy="-2" r="2.6" fill="#07101f" class="nos"/><circle cx="42" cy="-2" r="2.6" fill="#07101f" class="nos"/></g>
+        </g>
+      </g></g></g>
+      <g class="b-hand">
+        <path d="M196 230 q-4 -26 6 -34 q14 -6 24 6 q6 14 -2 28z" fill="#fdf6e3"/>
+        <ellipse cx="196" cy="204" rx="9" ry="7" fill="#fdf6e3" stroke-width="4"/>
+        <rect x="194" y="226" width="34" height="14" rx="5" fill="#ff5533" stroke-width="4"/>
+      </g>
+      <g class="s-rev"><g class="cardg"><use href="#card" x="136" y="16" width="58" height="76"/></g></g>
+    </svg>
+  </div>
+  <div class="pull-row"><button class="btn go">回す<small>1回</small></button><button class="btn ten">10連<small>まとめて</small></button></div>
+  <span class="state-pill">IDLE</span>
+</section>
+
+<!-- ================= C ================= -->
+<section class="panel" id="pC" data-state="idle">
+  <div class="tag"><b>C</b><span>せっかちスーツケース君</span></div>
+  <p class="joke">早く旅に出たくて足をトントン。回すと興奮でパンパンに膨らみ、靴下やお土産を撒き散らして爆発オープン。</p>
+  <div class="levelbar">Lv.7<i></i>320 / 500</div>
+  <h1>脳汁<small>ジャーニー</small></h1>
+  <div class="stage"><div class="aura"></div>
+    <svg class="hero" viewBox="0 0 240 250">
+      <g class="s-rev"><g class="burstg"><use href="#burst" x="75" y="0" width="90" height="90"/></g>
+        <g class="cardg"><use href="#card" x="91" y="6" width="58" height="76"/></g></g>
+      <g class="c-body">
+        <path d="M84 200 L80 222" fill="none"/><ellipse cx="76" cy="224" rx="13" ry="7" fill="#0b1b33"/>
+        <g class="c-footR"><path d="M156 200 L160 222" fill="none"/><ellipse cx="166" cy="224" rx="13" ry="7" fill="#0b1b33"/></g>
+        <!-- items hiding in the seam -->
+        <g class="s-pull">
+          <path class="c-item" style="--dx:-90px;--dy:-80px;--r:-220deg" d="M110 96 h12 v14 q0 8 8 8 h4 v8 h-14 q-10 0 -10 -10z" fill="#fdf6e3" stroke-width="3.5"/>
+          <path class="c-item" style="--dx:80px;--dy:-90px;--r:200deg" d="M116 92 l8 -6 h12 l8 6 -5 7 -3 -2 v16 h-12 v-16 l-3 2z" fill="#ff5533" stroke-width="3.5"/>
+          <g class="c-item" style="--dx:-30px;--dy:-110px;--r:300deg"><circle cx="120" cy="96" r="9" fill="#fdf6e3" stroke-width="3.5"/><circle cx="120" cy="96" r="3" fill="#0b1b33" class="nos"/></g>
+          <path class="c-item" style="--dx:100px;--dy:-30px;--r:-160deg" d="M114 100 l6 -16 6 16 -6 -4z" fill="#fdf6e3" stroke-width="3.5"/>
+        </g>
+        <rect x="40" y="92" width="160" height="112" rx="18" fill="#ff5533"/>
+        <path d="M80 92 v112 M160 92 v112" fill="none" class="thin" opacity=".5"/>
+        <g class="c-lid">
+          <path d="M100 66 v-16 q0 -6 6 -6 h28 q6 0 6 6 v16" fill="none" stroke-width="7"/>
+          <rect x="40" y="62" width="160" height="34" rx="14" fill="#ff5533"/>
+          <circle cx="66" cy="79" r="9" fill="#fdf6e3" stroke-width="3.5"/><text x="66" y="83.5" font-size="10" text-anchor="middle" fill="#ff5533" stroke="none">旅</text>
+        </g>
+        <!-- stickers -->
+        <rect x="150" y="160" width="38" height="24" rx="4" fill="#fdf6e3" stroke-width="3.5" transform="rotate(-10 169 172)"/>
+        <text x="169" y="177" font-size="11" text-anchor="middle" fill="#0b1b33" stroke="none" transform="rotate(-10 169 172)">PARIS</text>
+        <circle cx="58" cy="182" r="11" fill="#0b1b33" stroke-width="3.5"/><path d="M53 182 l4 4 7 -8" fill="none" stroke="#fdf6e3" stroke-width="3"/>
+        <!-- face: impatient -->
+        <g class="s-idle">
+          <path d="M84 116 l24 6 M156 116 l-24 6" fill="none"/>
+          <ellipse cx="98" cy="134" rx="12" ry="11" fill="#fdf6e3"/><ellipse cx="142" cy="134" rx="12" ry="11" fill="#fdf6e3"/>
+          <path d="M86 130 h24 M130 130 h24" class="thin" fill="none"/>
+          <g class="c-pupils"><circle cx="98" cy="137" r="5" fill="#07101f" class="nos"/><circle cx="142" cy="137" r="5" fill="#07101f" class="nos"/></g>
+          <path d="M108 162 q6 -4 12 0 q6 4 12 0" fill="none"/>
+        </g>
+        <!-- face: straining -->
+        <g class="s-pull">
+          <path d="M86 124 l16 10 -16 10 M154 124 l-16 10 16 10" fill="none" stroke-width="6"/>
+          <rect x="102" y="152" width="36" height="20" rx="6" fill="#fdf6e3"/><path d="M102 162 h36 M114 152 v20 M126 152 v20" fill="none" class="thin"/>
+        </g>
+        <!-- face: wow -->
+        <g class="s-rev">
+          <circle cx="98" cy="132" r="13" fill="#fdf6e3"/><circle cx="142" cy="132" r="13" fill="#fdf6e3"/>
+          <circle cx="98" cy="132" r="6" fill="#07101f" class="nos"/><circle cx="142" cy="132" r="6" fill="#07101f" class="nos"/>
+          <ellipse cx="120" cy="164" rx="12" ry="14" fill="#0b1b33"/>
+        </g>
+      </g>
+      <g class="c-bubble s-idle"><path d="M176 28 h52 q8 0 8 8 v20 q0 8 -8 8 h-34 l-12 10 2 -10 h-8 q-8 0 -8 -8 v-20 q0 -8 8 -8z" fill="#fdf6e3" stroke-width="4"/>
+        <text x="202" y="53" font-size="15" text-anchor="middle" fill="#0b1b33" stroke="none">まだ?</text></g>
+    </svg>
+  </div>
+  <div class="pull-row"><button class="btn go">回す<small>1回</small></button><button class="btn ten">10連<small>まとめて</small></button></div>
+  <span class="state-pill">IDLE</span>
+</section>
+
+<!-- ================= D ================= -->
+<section class="panel" id="pD" data-state="idle">
+  <div class="tag"><b>D</b><span>脳みそ君（本家の脳汁）</span></div>
+  <p class="joke">アプリ名そのまま。旅の妄想で脳汁がたれる脳みそ。回すと目がハートで脳汁大噴射、噴水でカードが打ち上がる。</p>
+  <div class="levelbar">Lv.7<i></i>320 / 500</div>
+  <h1>脳汁<small>ジャーニー</small></h1>
+  <div class="stage"><div class="aura"></div>
+    <svg class="hero" viewBox="0 0 240 250">
+      <g class="s-rev"><path class="d-geyser" d="M104 96 q-8 -40 4 -70 h24 q12 30 4 70z" fill="#fdf6e3"/></g>
+      <g class="d-all">
+        <path d="M100 196 L96 220 M140 196 L144 220" fill="none"/>
+        <ellipse cx="88" cy="223" rx="13" ry="7" fill="#0b1b33"/><ellipse cx="152" cy="223" rx="13" ry="7" fill="#0b1b33"/>
+        <!-- brain -->
+        <path d="M48 140 q-16 -30 10 -50 q0 -30 32 -32 q16 -20 40 -8 q24 -12 40 8 q30 4 26 34 q22 22 4 50 q4 28 -26 30 q-14 20 -40 10 q-22 14 -42 -2 q-30 4 -34 -24 q-14 -4 -10 -16z" fill="#ff5533"/>
+        <path d="M120 50 q-10 18 4 34 q-12 16 0 30 M70 92 q16 -4 22 10 M164 86 q-18 0 -20 16 M66 160 q14 -12 30 -2 M176 152 q-16 -12 -28 0 M150 178 q-4 -12 8 -18 M88 180 q4 -14 -8 -20" fill="none" class="thin" stroke="#a3230b"/>
+        <path d="M74 70 q10 -6 18 -4" fill="none" stroke="#fdf6e3" stroke-width="5" opacity=".9"/>
+        <!-- arms holding passport -->
+        <path d="M50 150 q-18 6 -14 26" fill="none"/><path d="M190 150 q18 6 14 26" fill="none"/>
+        <!-- idle face: dreamy -->
+        <g class="s-idle">
+          <ellipse cx="98" cy="124" rx="14" ry="17" fill="#fdf6e3"/><ellipse cx="142" cy="124" rx="14" ry="17" fill="#fdf6e3"/>
+          <g class="d-pupils"><circle cx="100" cy="120" r="8" fill="#07101f" class="nos"/><circle cx="144" cy="120" r="8" fill="#07101f" class="nos"/></g>
+          <circle cx="103" cy="116" r="3" fill="#fdf6e3" class="nos"/><circle cx="147" cy="116" r="3" fill="#fdf6e3" class="nos"/>
+          <path d="M106 150 q14 14 28 0" fill="#0b1b33"/>
+          <path class="d-drip" d="M128 156 q-5 10 0 14 q5 -4 0 -14z" fill="#fdf6e3" stroke-width="3"/>
+        </g>
+        <!-- pulling face: heart eyes, tongue out -->
+        <g class="s-pull">
+          <path class="d-heart" d="M98 136 l-14 -14 q-6 -8 0 -14 q8 -6 14 2 q6 -8 14 -2 q6 6 0 14z" fill="#fdf6e3"/>
+          <path class="d-heart" d="M142 136 l-14 -14 q-6 -8 0 -14 q8 -6 14 2 q6 -8 14 -2 q6 6 0 14z" fill="#fdf6e3"/>
+          <path d="M100 148 q20 26 40 0z" fill="#0b1b33"/>
+          <path class="d-tongue" d="M114 158 q6 20 14 0" fill="#fdf6e3" stroke-width="4"/>
+          <path class="d-squirt" style="--dx:-60px;--dy:-80px" d="M90 56 q-7 12 0 16 q7 -4 0 -16z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="d-squirt" style="--dx:-10px;--dy:-110px" d="M114 46 q-7 12 0 16 q7 -4 0 -16z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="d-squirt" style="--dx:30px;--dy:-100px" d="M130 46 q-7 12 0 16 q7 -4 0 -16z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="d-squirt" style="--dx:70px;--dy:-70px" d="M156 56 q-7 12 0 16 q7 -4 0 -16z" fill="#fdf6e3" stroke-width="3"/>
+          <path class="d-squirt" style="--dx:90px;--dy:-20px" d="M186 92 q-7 12 0 16 q7 -4 0 -16z" fill="#fdf6e3" stroke-width="3"/>
+          <text x="196" y="46" font-size="20" text-anchor="middle" transform="rotate(12 196 40)">ドバ</text>
+          <text x="40" y="60" font-size="20" text-anchor="middle" transform="rotate(-12 40 54)">ドバ</text>
+        </g>
+        <!-- reveal face: blissed out -->
+        <g class="s-rev">
+          <path d="M84 126 q14 -14 28 0 M128 126 q14 -14 28 0" fill="none" stroke-width="6"/>
+          <ellipse cx="82" cy="142" rx="9" ry="5" fill="#fdf6e3" class="nos" opacity=".7"/><ellipse cx="158" cy="142" rx="9" ry="5" fill="#fdf6e3" class="nos" opacity=".7"/>
+          <path d="M100 148 q20 26 40 0z" fill="#0b1b33"/>
+        </g>
+        <!-- passport -->
+        <g transform="rotate(-6 120 186)"><rect x="96" y="172" width="48" height="30" rx="5" fill="#0b1b33" stroke="#07101f"/>
+          <circle cx="120" cy="187" r="7" fill="none" stroke="#fdf6e3" stroke-width="2.5"/></g>
+        <circle cx="38" cy="180" r="9" fill="#ff5533"/><circle cx="202" cy="180" r="9" fill="#ff5533"/>
+      </g>
+      <g class="s-rev"><g class="burstg"><use href="#burst" x="75" y="-14" width="90" height="90"/></g>
+        <g class="cardg"><use href="#card" x="91" y="-8" width="58" height="76"/></g></g>
+    </svg>
+  </div>
+  <div class="pull-row"><button class="btn go">回す<small>1回</small></button><button class="btn ten">10連<small>まとめて</small></button></div>
+  <span class="state-pill">IDLE</span>
+</section>
+
+</div>
+<script>
+  // Starburst points for the shared reveal shape
+  const pts = [];
+  for (let i = 0; i < 28; i++) { const r = i % 2 ? 34 : 54, a = i * Math.PI / 14; pts.push((r * Math.sin(a)).toFixed(1) + "," + (-r * Math.cos(a)).toFixed(1)); }
+  document.getElementById("burstPoly").setAttribute("points", pts.join(" "));
+
+  const setState = (p, s) => { p.dataset.state = s; p.querySelector(".state-pill").textContent = s.toUpperCase(); };
+  const fixed = new URLSearchParams(location.search).get("state");
+  document.querySelectorAll(".panel").forEach(p => {
+    if (fixed) setState(p, fixed);
+    p.querySelector(".go").addEventListener("click", () => {
+      if (p.dataset.state !== "idle") return;
+      setState(p, "pulling");
+      setTimeout(() => setState(p, "reveal"), 2500);
+      setTimeout(() => setState(p, "idle"), 4600);
+    });
+  });
+</script>
+</body>
+</html>

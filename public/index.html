@@ -1066,7 +1066,8 @@ function showCard(entry, pullResult) {
   $("where").textContent = entry.country || "—";
   renderOrigin();
   $("facts").textContent = `${entry.languages}の言語で紹介されている場所`;
-  $("go").href = `https://www.google.com/maps/search/?api=1&query=${entry.lat},${entry.lon}`;
+  // Search by name so Google shows the place itself; the @lat,lon keeps the search near the site when names collide.
+  $("go").href = `https://www.google.com/maps/search/${encodeURIComponent(entry.name)}/@${entry.lat},${entry.lon},9z`;
   $("street").href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${entry.lat},${entry.lon}`;
   showView("map");
   window.mountNearbyPhotos?.($("nearby"), entry, (url, title) => showPhoto(url, title)); // public/nearby.js; refetched on every open

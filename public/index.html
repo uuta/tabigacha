@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅ガチャ</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+  :root { --navy: #0b1b33; --paper: #f3e9d2; --paper-dark: #e4d4b0; --verm: #ff5533; --gold: #ffb300; --gold-light: #ffd34d;
+          --display: "Dela Gothic One", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+          --body: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; --mx: .5; --my: .5;
+          --rainbow: linear-gradient(120deg, #e86a8a, #e8c873, #7fd1b9, #6fa8dc, #b48ad6, #e86a8a); }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; color: var(--paper); background: var(--navy); overflow-x: hidden;
+         font-family: var(--body); font-weight: 500; }
+  #atlas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  main { max-width: 480px; margin: 0 auto; overflow-x: clip; padding: 0 16px calc(120px + env(safe-area-inset-bottom)); text-align: center; }
+  @media (min-width: 1000px) { main { zoom: 1.25; } }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button[disabled] { filter: saturate(.4) brightness(.8); cursor: default; }
+
+  /* Passport header line with the level */
+  .level { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+           background: #0b1b33e8; backdrop-filter: blur(6px); text-align: left; border-bottom: 1px solid #b8913a55; }
+  .level-row { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .pp { font-size: 10px; letter-spacing: .2em; color: var(--gold-light); opacity: .8; }
+  .lv { font-family: var(--body); font-weight: 800; font-size: 20px; color: var(--gold-light); }
+  .title { font-family: var(--body); font-weight: 700; font-size: 16px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .xp { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+  .track { height: 4px; background: #f3e9d21f; margin-top: 8px; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+          box-shadow: 0 0 10px #e8c87399; transition: width .8s cubic-bezier(.2,.9,.3,1); }
+
+  .masthead { margin: 26px 0 10px; }
+  /* Sticker title: cream fill, thick dark outline from stacked shadows (works without paint-order), coral drop, slight tilt */
+  h1 { font-size: 60px; line-height: 1.1; margin: 0 0 14px; color: #fff4dc; transform: rotate(-4deg);
+       text-shadow: 4px 0 #07101f, -4px 0 #07101f, 0 4px #07101f, 0 -4px #07101f, 3px 3px #07101f, -3px 3px #07101f, 3px -3px #07101f, -3px -3px #07101f,
+                    0 10px 0 var(--verm), 0 14px 22px #000a; }
+  .lead { font-weight: 700; opacity: .9; margin: 0; font-size: 15px; }
+
+  /* An antique brass globe: engraved meridians and parallels, tilted on its axis, on a stand. Also the capsule on the stage. */
+  .hero { display: grid; justify-items: center; gap: 22px; margin-bottom: 8px; }
+  .globe-button { display: grid; justify-items: center; padding: 0; background: none; filter: drop-shadow(0 14px 18px #0009); }
+  .rig { --size: 176px; --spin: 9s; position: relative; display: block; width: calc(var(--size) * 1.2); height: calc(var(--size) * 1.2); }
+  .rig::before { content: ""; position: absolute; left: 50%; top: calc(var(--size) * -.06); width: calc(var(--size) * 1.12); height: calc(var(--size) * 1.12);
+                 margin-left: calc(var(--size) * -.56); border-radius: 50%; border: calc(var(--size) * .035) solid #9c7a2e; clip-path: inset(0 0 0 50%); transform: rotate(23deg); }
+  .rig::after { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(var(--size) * .1); height: calc(var(--size) * .16); margin-left: calc(var(--size) * -.05);
+                background: linear-gradient(90deg, #6e5218, #e8c873, #6e5218); }
+  .aura { position: absolute; left: 50%; top: 0; width: var(--size); height: var(--size); margin-left: calc(var(--size) * -.5); border-radius: 50%; scale: 1.8;
+          background: radial-gradient(circle, var(--glow, #e8c87326) 0, transparent 62%); }
+  .globe { position: absolute; left: 50%; top: 0; width: var(--size); height: var(--size); margin-left: calc(var(--size) * -.5); border-radius: 50%; overflow: hidden;
+           transform: rotate(23deg);
+           background: linear-gradient(90deg, transparent calc(50% - 1px), #3d2c0a99 0 calc(50% + 1px), transparent 0),
+                       repeating-linear-gradient(transparent 0 calc(100% / 7 - 1.5px), #3d2c0a77 0 calc(100% / 7)),
+                       radial-gradient(circle at 34% 28%, #fff6d0 0, #e8c873 16%, #b8913a 42%, #7d5d1c 72%, #3d2c0a 100%);
+           box-shadow: inset -14px -18px 30px #2a1d05aa, inset 6px 8px 16px #fff3c455, 0 0 0 3px #7d5d1c; }
+  /* Two meridians narrowing in turn make the globe look as if it turns. */
+  .globe::before, .globe::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-radius: 50%; border: 1.5px solid #3d2c0a99;
+                                  animation: meridian var(--spin) linear infinite; }
+  .globe::after { animation-delay: calc(var(--spin) / -2); }
+  @keyframes meridian { from { width: 100%; margin-left: -50%; } to { width: 0; margin-left: 0; } }
+  .crack { position: absolute; inset: 0; z-index: 1; opacity: 0; background: radial-gradient(circle, #fff 0, #fff3c4 40%, #ffd76a 75%);
+           clip-path: polygon(48% 0, 52% 0, 49% 22%, 55% 40%, 50% 58%, 56% 78%, 51% 100%, 47% 100%, 52% 78%, 46% 58%, 51% 40%, 45% 22%); }
+  .hero .rig { animation: bob 3.2s ease-in-out infinite; }
+  .globe-button:active .rig { translate: 0 6px; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(4deg); } }
+  /* The two pull buttons: same raised shape, vermilion for one pull, gold for ten */
+  .pull-row { display: flex; gap: 12px; width: 100%; max-width: 440px; margin: 0 auto; }
+  .btn { --edge: #a3230b; --halo: #ff553399; flex: 1; min-height: 68px; display: grid; place-content: center; line-height: 1.05; border-radius: 18px; font-size: 30px;
+         color: #fff8ec; background: linear-gradient(#ff7d57, #ff4a24); text-shadow: 0 2px 0 var(--edge);
+         box-shadow: 0 7px 0 var(--edge), 0 0 0 transparent; animation: halo 2.2s ease-in-out infinite; }
+  .btn.ten { --edge: #a86f00; --halo: #ffc53199; color: #2b1700; background: linear-gradient(#ffe36b, #ffb800); text-shadow: 0 1px 0 #fff3b0; animation-delay: 1.1s; }
+  .btn small { font-family: var(--body); font-weight: 900; font-size: 12px; letter-spacing: .12em; text-shadow: none; opacity: .9; }
+  .btn:active { animation: none; transform: translateY(5px); box-shadow: 0 2px 0 var(--edge); }
+  @keyframes halo { 50% { box-shadow: 0 7px 0 var(--edge), 0 0 28px var(--halo); } }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: none;
+          padding: 16px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--navy) 40%); }
+  body.played .hero, body.played .masthead { display: none; }
+  body.played .dock { display: block; }
+  @keyframes shine { to { background-position: 300% 0; } }
+
+  /* Capsule stage: the same globe, promoted one rarity at a time */
+  .stage { position: fixed; inset: 0; display: none; flex-direction: column; gap: 34px; align-items: center; justify-content: center;
+           background: radial-gradient(circle, #13294bf2, #050c18fa 70%); z-index: 10; }
+  .stage.on { display: flex; }
+  .stage .rig { --size: 170px; }
+  .rig[data-tone="R"] { --glow: #4da3ffdd; }
+  .rig[data-tone="SR"] { --glow: #ffc83df0; }
+  .rig[data-tone="SSR"] .aura { background: conic-gradient(#ff5fa2, #ffc83d, #5fffc1, #4da3ff, #c05fff, #ff5fa2);
+                                -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: spin 1.6s linear infinite; }
+  .rig[data-motion="shake"] { --spin: 1.4s; animation: shake .35s linear infinite; }
+  .rig[data-motion="fast"] { --spin: .5s; animation: shake .16s linear infinite; }
+  .rig[data-motion="still"] { animation: throb .5s ease-in-out infinite; }
+  .rig[data-motion="promote"] { animation: bump .35s ease-out; }
+  .rig[data-motion="open"] { animation: pop .7s ease-in forwards; }
+  .rig[data-motion="open"] .crack { animation: crack .7s ease-in forwards; }
+  @keyframes shake { 0%,100% { transform: rotate(-8deg) translateY(0); } 25% { transform: rotate(7deg) translateY(-10px); }
+                     50% { transform: rotate(-6deg) translateY(0); } 75% { transform: rotate(8deg) translateY(-6px); } }
+  @keyframes throb { 50% { transform: scale(1.06); filter: brightness(1.25); } }
+  @keyframes bump { 0% { transform: scale(1.5); filter: brightness(3); } }
+  @keyframes pop { 50% { transform: scale(1.08); filter: brightness(1.4); opacity: 1; } 100% { transform: scale(5); opacity: 0; filter: brightness(4); } }
+  @keyframes crack { 0% { opacity: 1; }
+                     55% { opacity: 1; clip-path: polygon(30% 0, 70% 0, 62% 22%, 78% 40%, 66% 58%, 80% 78%, 68% 100%, 30% 100%, 36% 78%, 20% 58%, 36% 40%, 22% 22%); }
+                     100% { opacity: 1; clip-path: polygon(0 0, 100% 0, 100% 22%, 100% 40%, 100% 58%, 100% 78%, 100% 100%, 0 100%, 0 78%, 0 58%, 0 40%, 0 22%); } }
+  .confirm { min-height: 44px; font-family: var(--body); font-size: 32px; font-weight: 800; letter-spacing: .08em; color: var(--tone);
+             text-shadow: 0 0 18px var(--tone), 0 3px 0 #0009; }
+  .confirm.go { animation: stamp .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes stamp { from { transform: scale(2.6) rotate(-8deg); opacity: 0; } }
+
+  .flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 11; }
+  .flash.go { animation: flash .9s ease-out; }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+
+  /* Rarity slammed onto the screen, and the level-up moment */
+  .slam, .levelup { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 13; opacity: 0; }
+  .slam span { font-family: var(--body); font-size: min(34vmin, 260px); font-weight: 900; font-style: italic; color: var(--tone);
+               -webkit-text-stroke: 3px var(--paper); text-shadow: 0 0 50px var(--gold-light), 6px 8px 0 var(--verm); }
+  .slam.go { animation: slam 1.1s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes slam { 0% { opacity: 0; transform: scale(4); } 18% { opacity: 1; transform: scale(.9); } 28% { transform: scale(1.05); }
+                    70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+  .levelup div { padding: 18px 34px; border-radius: 8px; background: var(--paper); color: var(--navy); border: 4px double var(--verm);
+                 box-shadow: 0 0 70px #e8c873aa; transform: rotate(-4deg); }
+  .levelup b { display: block; font-family: var(--body); font-size: 46px; font-weight: 900; font-style: italic; color: var(--verm); }
+  .levelup span { font-family: var(--body); font-size: 20px; font-weight: 800; }
+  .levelup.go { animation: levelup 2.2s ease-out forwards; }
+  @keyframes levelup { 0% { opacity: 0; transform: scale(2); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+
+  main.quake { animation: quake .5s linear; }
+  @keyframes quake { 20% { transform: translate(var(--q), calc(var(--q) * -1)); } 40% { transform: translate(calc(var(--q) * -1), var(--q)); }
+                     60% { transform: translate(var(--q), 0); } 80% { transform: translate(calc(var(--q) * -.5), calc(var(--q) * .5)); } }
+
+  /* Card: a boarding pass on cream paper inside a rarity frame */
+  .card-wrap { position: relative; margin-top: 14px; scroll-margin-top: 70px; }
+  .rays { position: absolute; left: 50%; top: 40%; width: 900px; height: 900px; margin: -450px 0 0 -450px; z-index: -1; pointer-events: none;
+          background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tone) 45%, #e8c87399) 0 9deg, transparent 9deg 22deg);
+          -webkit-mask: radial-gradient(circle, #000 15%, transparent 62%); mask: radial-gradient(circle, #000 15%, transparent 62%);
+          opacity: var(--rays, 0); animation: spin 16s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .card { text-align: left; border-radius: 12px; padding: 5px; background: var(--tone); box-shadow: 0 20px 40px #0009; animation: rise .6s cubic-bezier(.2,1.3,.4,1); }
+  .card.SSR { background: var(--rainbow); background-size: 300% 300%; animation: rise .6s cubic-bezier(.2,1.3,.4,1), shine 3s linear infinite; }
+  .card.SSR .inner { transform: perspective(900px) rotateY(calc((var(--mx) - .5) * 16deg)) rotateX(calc((.5 - var(--my)) * 12deg)); transition: transform .15s; }
+  @keyframes rise { from { transform: translateY(60px) scale(.9); opacity: 0; } }
+  .inner { position: relative; color: var(--navy); border-radius: 8px; overflow: hidden;
+           background: radial-gradient(circle at 80% 10%, #fff8 0, transparent 40%), radial-gradient(circle at 10% 90%, #d9c9a466 0, transparent 50%), var(--paper); }
+  .pass-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 0; font-size: 10px; letter-spacing: .25em; color: var(--verm); font-weight: 700; }
+  .pass-head b { font-family: var(--body); font-size: 14px; letter-spacing: .15em; }
+  .photo-box { position: relative; margin: 8px 12px 0; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--navy); outline: 4px solid var(--paper); outline-offset: -6px;
+               background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--tone) 50%, transparent), transparent 60%), linear-gradient(135deg, #1d3557, var(--navy)); }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .5s; }
+  .photo-box img.loaded { opacity: 1; animation: zoom 24s ease-out forwards; }
+  @keyframes zoom { to { transform: scale(1.18); } }
+  .sheen { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .card.SR .sheen { display: block; mix-blend-mode: soft-light; background: linear-gradient(105deg, transparent 38%, #fff6d0aa 46%, #ffd76a 50%, #fff6d0aa 54%, transparent 62%);
+                    background-size: 300% 100%; animation: sweep 3.2s ease-in-out infinite; }
+  .card.SSR .sheen { display: block; mix-blend-mode: color-dodge; opacity: .4;
+                     background: repeating-linear-gradient(115deg, #ff5fa2 0, #ffc83d 6%, #5fffc1 12%, #4da3ff 18%, #c05fff 24%, #ff5fa2 30%);
+                     background-size: 250% 250%; background-position: calc(var(--mx) * 100%) calc(var(--my) * 100%); animation: holo 6s ease-in-out infinite alternate; }
+  @keyframes sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+  @keyframes holo { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(160deg); } }
+  .body { position: relative; padding: 12px 16px 14px; }
+  .badge { display: inline-block; margin-right: 6px; font-weight: 900; font-size: 13px; padding: 2px 9px; border-radius: 4px; }
+  .badge.new { color: var(--verm); border: 2px solid var(--verm); transform: rotate(-6deg); animation: throb .9s ease-in-out infinite; }
+  .badge.gain { color: #7d5d1c; border: 2px solid var(--gold); }
+  .name { font-family: var(--body); font-size: 24px; font-weight: 800; line-height: 1.3; margin: 8px 0 0; }
+  .label { font-size: 12px; opacity: .6; margin: 2px 0 0; }
+  .catch { font-family: var(--body); font-size: 17px; color: var(--verm); font-weight: 700; margin: 8px 0 10px; }
+  .story { font-size: 15px; line-height: 1.8; margin: 0 0 12px; }
+  .todo { font-size: 14px; padding: 9px 12px; border-left: 3px solid var(--gold); background: #b8913a1f; margin: 0 0 12px; }
+  .writing { opacity: .65; animation: throb 1.2s ease-in-out infinite; }
+  .map-link { display: block; text-align: center; padding: 14px; border-radius: 6px; font-weight: 800; text-decoration: none; color: var(--paper); background: var(--navy); }
+  .stub { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; padding: 14px 16px 6px; border-top: 2px dashed #0b1b3355; }
+  .stub::before, .stub::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); }
+  .stub::before { left: -11px; } .stub::after { right: -11px; }
+  .stub small { display: block; font-size: 9px; letter-spacing: .15em; opacity: .6; }
+  .stub b { font-family: var(--body); font-size: 17px; }
+  #rank { color: color-mix(in srgb, var(--tone) 70%, var(--navy)); }
+  .facts { font-size: 12px; opacity: .6; margin: 0; padding: 0 16px 12px; }
+
+  /* 10-pull grid */
+  .grid-wrap { margin-top: 14px; scroll-margin-top: 70px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 3 / 4; padding: 0; background: none; perspective: 600px; }
+  .face { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          transition: transform .55s cubic-bezier(.3,1.4,.5,1); }
+  /* Face down: a luggage tag tinted by rarity, with a punched hole */
+  .back { display: grid; place-items: center; padding-top: 22%; font-family: var(--body); font-size: 24px; font-weight: 900; color: var(--navy);
+          clip-path: polygon(24% 0, 76% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+          background: radial-gradient(circle at 50% 11%, var(--navy) 0 4px, var(--paper) 4.5px 7px, transparent 7.5px),
+                      linear-gradient(color-mix(in srgb, var(--tone) 55%, var(--paper)), color-mix(in srgb, var(--tone) 85%, #000)); }
+  .tile.SSR .back { background: radial-gradient(circle at 50% 11%, var(--navy) 0 4px, var(--paper) 4.5px 7px, transparent 7.5px), var(--rainbow);
+                    background-size: 100%, 300% 100%; animation: shine 2s linear infinite; }
+  .tile:not(.flipped) { filter: drop-shadow(0 0 7px var(--tone)); }
+  .front { transform: rotateY(180deg); border: 3px solid var(--tone); text-align: left; background: linear-gradient(135deg, #1d3557, var(--navy)); }
+  .front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .front b, .front small { position: absolute; left: 0; right: 0; padding: 2px 4px; background: #0b1b33cc; }
+  .front b { top: 0; font-size: 12px; color: var(--tone); }
+  .front small { bottom: 0; font-size: 10px; line-height: 1.25; max-height: 3.9em; overflow: hidden; }
+  .front .badge { position: absolute; top: 2px; right: 0; margin: 0; font-size: 9px; padding: 0 4px; background: var(--paper); }
+  .tile.flipped .back { transform: rotateY(-180deg); }
+  .tile.flipped .front { transform: rotateY(0); }
+  .hint { font-size: 13px; opacity: .75; margin: 10px 0; }
+  .flip-all { padding: 12px 28px; border-radius: 6px; font-family: var(--body); font-weight: 800; font-size: 17px; color: var(--navy); background: var(--gold-light); }
+
+  /* Collection: a passport page of stamps */
+  .passport { margin-top: 34px; text-align: left; color: var(--navy); border-radius: 10px; padding: 16px 14px 18px;
+              background: radial-gradient(circle at 90% 0%, #fff8 0, transparent 40%), var(--paper); box-shadow: 0 16px 40px #0008; }
+  .passport h2 { font-family: var(--body); font-size: 20px; margin: 0; display: flex; justify-content: space-between; align-items: baseline;
+                 border-bottom: 2px solid var(--verm); padding-bottom: 6px; }
+  .passport h2 small { font-family: var(--body); font-weight: 900; font-size: 10px; letter-spacing: .3em; color: var(--verm); }
+  .stats { font-family: var(--body); font-size: 15px; margin: 10px 0 4px; }
+  .counts { display: flex; gap: 14px; font-size: 14px; font-weight: 800; margin: 0 0 12px; }
+  .stamps { display: flex; flex-wrap: wrap; gap: 10px 6px; justify-content: center; }
+  .stamp { --ink: color-mix(in srgb, var(--tone) 70%, var(--navy)); width: 98px; height: 98px; padding: 6px; border-radius: 50%; display: grid; align-content: center; gap: 2px;
+           color: var(--ink); background: none; border: 3px double var(--ink); box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px var(--ink);
+           transform: rotate(var(--turn)); opacity: .88; mix-blend-mode: multiply; text-align: center; }
+  .stamp.oval { width: 128px; height: 84px; }
+  .stamp small { font-size: 10px; max-width: 72%; margin: 0 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .stamp b { font-family: var(--body); font-size: 13px; line-height: 1.2; }
+  .stamp i { font-style: normal; font-weight: 900; font-size: 11px; letter-spacing: .1em; }
+  .stamp:active { transform: rotate(var(--turn)) scale(.94); }
+  .empty { font-size: 13px; opacity: .6; text-align: center; margin: 8px 0 0; }
+  .error { color: #ffb4a3; margin-top: 16px; min-height: 20px; }
+
+  /* Display face for headings, numbers, rarity and buttons. Weight 900 with no synthesis: Dela Gothic One stays as drawn, the fallbacks go heavy. */
+  .lv, h1, .btn, .confirm, .slam span, .levelup b, .name, .flip-all, .passport h2, .back, .stub b, .stamp i, .pass-head b { font-family: var(--display); font-weight: 900; font-synthesis: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .hero .rig, .globe::before, .globe::after, .rays, .photo-box img.loaded, .card.SR .sheen, .card.SSR .sheen, .badge.new, .writing, .tile.SSR .back, .card.SSR { animation: none; }
+    .rig[data-motion] { animation: throb 1s ease-in-out infinite; }
+    .rig[data-motion="open"] { animation: fade .4s forwards; }
+    main.quake { animation: none; }
+    .card.SSR .inner { transform: none; }
+    @keyframes fade { to { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<canvas id="atlas"></canvas>
+<main id="main">
+  <header class="level">
+    <div class="level-row"><span class="pp">旅券</span><span id="lv" class="lv"></span><span id="title" class="title"></span><span id="xp" class="xp"></span></div>
+    <div class="track"><div id="fill" class="fill"></div></div>
+  </header>
+
+  <div class="masthead">
+    <h1>旅ガチャ</h1>
+    <p class="lead">行き先が決まらないなら、世界から一つ引こう。</p>
+  </div>
+  <div class="hero">
+    <button class="globe-button" data-pull="1" aria-label="ガチャを1回回す"><span class="rig"><span class="aura"></span><span class="globe"></span></span></button>
+    <div class="pull-row"><button class="btn one" data-pull="1"><small>1回</small>回す</button><button class="btn ten" data-pull="10"><small>まとめて</small>10連</button></div>
+  </div>
+  <p id="error" class="error"></p>
+
+  <section id="grid-wrap" class="grid-wrap" hidden>
+    <div id="grid" class="grid"></div>
+    <p class="hint">タップでめくる。めくったカードをもう一度タップすると詳しく見られます。</p>
+    <button id="flip-all" class="flip-all">全部めくる</button>
+  </section>
+
+  <div id="card-wrap" class="card-wrap" hidden>
+    <div class="rays"></div>
+    <article id="card" class="card">
+      <div class="inner">
+        <div class="pass-head"><b>旅ガチャ 搭乗券</b><span>BOARDING PASS</span></div>
+        <div class="photo-box"><img id="photo" alt=""></div>
+        <div class="body">
+          <div id="badges"></div>
+          <div id="name" class="name"></div>
+          <p id="label" class="label"></p>
+          <p id="catch" class="catch"></p>
+          <p id="story" class="story"></p>
+          <p id="todo" class="todo"></p>
+          <a id="go" class="map-link" target="_blank" rel="noopener">地図で見る</a>
+        </div>
+        <div class="stub">
+          <div><small>等級 CLASS</small><b id="rank"></b></div>
+          <div><small>国 COUNTRY</small><b id="where"></b></div>
+          <div><small>札幌から FROM SAPPORO</small><b id="distance"></b></div>
+        </div>
+        <p id="facts" class="facts"></p>
+        <div class="sheen"></div>
+      </div>
+    </article>
+  </div>
+
+  <section class="passport">
+    <h2>旅の記録 <small>PASSPORT · VISAS</small></h2>
+    <p id="stats" class="stats"></p>
+    <p id="counts" class="counts"></p>
+    <div id="stamps" class="stamps"></div>
+    <p id="empty" class="empty">ガチャを回すと、ここにスタンプが押されます。</p>
+  </section>
+</main>
+
+<nav class="dock">
+  <div class="pull-row"><button class="btn one" data-pull="1"><small>1回</small>回す</button><button class="btn ten" data-pull="10"><small>まとめて</small>10連</button></div>
+</nav>
+
+<div id="stage" class="stage"><div id="capsule" class="rig"><span class="aura"></span><span class="globe"><span class="crack"></span></span></div><div id="confirm" class="confirm"></div></div>
+<div id="flash" class="flash"></div>
+<div id="slam" class="slam"><span></span></div>
+<div id="levelup" class="levelup"><div><b>LEVEL UP!</b><span id="levelup-text"></span></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const RARITIES = ["N", "R", "SR", "SSR"]; // rarest last; the capsule climbs this ladder one step at a time
+const TONE = { N: "#9fb3c8", R: "#4da3ff", SR: "#ffc83d", SSR: "#ff5fa2" };
+const STARS = { N: "N", R: "R ★", SR: "SR ★★", SSR: "SSR ★★★" };
+const CONFIRM = { R: "R以上 確定！", SR: "SR以上 確定！！", SSR: "SSR 確定！！！" };
+const XP = { N: 10, R: 25, SR: 60, SSR: 150 };
+const CONFETTI = { N: 15, R: 50, SR: 130, SSR: 300 };
+const PAPER_COLOURS = ["#ff5533", "#e8c873", "#f3e9d2", "#b8913a"];
+const QUAKE = { N: "2px", R: "5px", SR: "9px", SSR: "14px" };
+const RAYS = { N: 0.15, R: 0.35, SR: 0.6, SSR: 0.85 };
+const VIBRATION = { N: [30], R: [60, 40, 60], SR: [80, 50, 80, 50, 160], SSR: [100, 60, 100, 60, 100, 60, 400] };
+const TITLES = [[1, "旅人見習い"], [3, "駆け出しの旅人"], [5, "週末トラベラー"], [8, "バックパッカー"], [12, "世界遺産ハンター"],
+                [17, "大陸わたり"], [23, "秘境の探検家"], [30, "地球の案内人"], [40, "世界の旅人"]];
+const SAPPORO = { lat: 43.0621, lon: 141.3544 };
+const STORE_KEY = "tabigacha";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// ---- Saved state: { xp, found: [place + optional copy], newest first } ----
+function loadState() {
+  localStorage.removeItem("pulls"); // the old list stored only name + rarity, so its cards cannot be redrawn
+  try {
+    const saved = JSON.parse(localStorage[STORE_KEY] ?? "null");
+    if (saved && Array.isArray(saved.found)) return { xp: Number(saved.xp) || 0, found: saved.found };
+  } catch {}
+  return { xp: 0, found: [] };
+}
+const state = loadState();
+const save = () => { localStorage[STORE_KEY] = JSON.stringify(state); };
+
+// Each level needs 50 XP more than the one before: Lv1→2 100 XP, Lv2→3 150 XP, …
+const xpToNext = (level) => 50 + level * 50;
+function levelOf(xp) {
+  let level = 1;
+  while (xp >= xpToNext(level)) xp -= xpToNext(level++);
+  return { level, into: xp, need: xpToNext(level) };
+}
+const titleOf = (level) => TITLES.findLast(([from]) => level >= from)[1];
+
+function record(place) {
+  const index = state.found.findIndex((entry) => entry.id === place.id);
+  const isNew = index < 0;
+  const entry = isNew ? { ...place } : state.found.splice(index, 1)[0];
+  const gain = XP[place.rarity] / (isNew ? 1 : 2);
+  const levelBefore = levelOf(state.xp).level;
+  state.found.unshift(entry);
+  state.xp += gain;
+  save();
+  return { entry, isNew, gain, levelledUp: levelOf(state.xp).level > levelBefore };
+}
+
+// ---- Background atlas: every place is a dot, found ones glow in their rarity colour ----
+const atlas = { points: [], flights: [] };
+const atlasContext = $("atlas").getContext("2d");
+function sizeAtlas() {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  $("atlas").width = innerWidth * ratio;
+  $("atlas").height = innerHeight * ratio;
+  atlasContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+// Equirectangular, wider than a phone screen, drifting slowly west and shifting a little with the scroll.
+function projection(time) {
+  const width = Math.max(innerWidth, innerHeight * 1.3), perDegree = width / 360;
+  const drift = (100 + 180) * perDegree - innerWidth / 2 + (calm ? 0 : (time / 1000) * 5); // starts centred on Asia
+  const middle = innerHeight * 0.5 - scrollY * 0.06;
+  return {
+    width,
+    at: (lat, lon) => [(((lon + 180) * perDegree - drift) % width + width) % width, middle + (15 - lat) * perDegree],
+  };
+}
+// The map repeats sideways; draw something at each copy of x that is on screen.
+function eachCopy(width, x, paint) {
+  for (const shifted of [x - width, x, x + width]) if (shifted > -40 && shifted < innerWidth + 40) paint(shifted);
+}
+function flightPath(context, from, to, width, progress) {
+  const [x1, y1] = from;
+  const x2 = to[0] + (Math.abs(to[0] - x1) > width / 2 ? Math.sign(x1 - to[0]) * width : 0); // take the short way round
+  const lift = Math.hypot(x2 - x1, to[1] - y1) * 0.35, cx = (x1 + x2) / 2, cy = Math.min(y1, to[1]) - lift;
+  context.beginPath();
+  for (let step = 0; step <= 40 * progress; step++) {
+    const t = step / 40, x = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, y = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * to[1];
+    context.lineTo(x, y);
+  }
+  context.stroke();
+  return x2;
+}
+function drawAtlas(time) {
+  const context = atlasContext, { width, at } = projection(time);
+  context.clearRect(0, 0, innerWidth, innerHeight);
+  context.strokeStyle = "#f3e9d214";
+  context.lineWidth = 1;
+  context.beginPath();
+  for (let lon = -180; lon < 180; lon += 30) eachCopy(width, at(0, lon)[0], (x) => { context.moveTo(x, 0); context.lineTo(x, innerHeight); });
+  for (let lat = -60; lat <= 75; lat += 15) { const y = at(lat, 0)[1]; context.moveTo(0, y); context.lineTo(innerWidth, y); }
+  context.stroke();
+
+  context.fillStyle = "#f3e9d266";
+  for (const [lat, lon] of atlas.points) {
+    const [x, y] = at(lat, lon);
+    eachCopy(width, x, (copyX) => context.fillRect(copyX - 1.1, y - 1.1, 2.2, 2.2));
+  }
+  for (const entry of state.found) {
+    const [x, y] = at(entry.lat, entry.lon);
+    eachCopy(width, x, (copyX) => {
+      context.fillStyle = `${TONE[entry.rarity]}40`;
+      context.beginPath(); context.arc(copyX, y, 6, 0, 7); context.fill();
+      context.fillStyle = TONE[entry.rarity];
+      context.beginPath(); context.arc(copyX, y, 2.4, 0, 7); context.fill();
+    });
+  }
+  const home = at(SAPPORO.lat, SAPPORO.lon);
+  eachCopy(width, home[0], (x) => { context.fillStyle = "#ff5533"; context.fillRect(x - 3, home[1] - 3, 6, 6); });
+
+  atlas.flights = atlas.flights.filter((flight) => time - flight.start < 9000);
+  for (const flight of atlas.flights) {
+    const age = time - flight.start, progress = calm ? 1 : Math.min(1, age / 1400), target = at(flight.lat, flight.lon);
+    context.strokeStyle = "#ff5533";
+    context.lineWidth = 2;
+    context.setLineDash([6, 5]);
+    for (const shift of [-width, 0, width]) {
+      const endX = flightPath(context, [home[0] + shift, home[1]], [target[0] + shift, target[1]], width, progress);
+      if (progress < 1) continue;
+      const ring = (Math.max(0, age - 1400) % 1200) / 1200;
+      context.setLineDash([]);
+      context.strokeStyle = TONE[flight.rarity];
+      context.globalAlpha = 1 - ring;
+      context.beginPath(); context.arc(endX, target[1], 5 + ring * 26, 0, 7); context.stroke();
+      context.globalAlpha = 1;
+      context.setLineDash([6, 5]);
+      context.strokeStyle = "#ff5533";
+    }
+    context.setLineDash([]);
+  }
+  requestAnimationFrame(drawAtlas);
+}
+const flyTo = (place) => atlas.flights.push({ lat: place.lat, lon: place.lon, rarity: place.rarity, start: performance.now() });
+addEventListener("resize", sizeAtlas);
+sizeAtlas();
+requestAnimationFrame(drawAtlas);
+
+// ---- Level bar and passport page ----
+function renderLevel() {
+  const { level, into, need } = levelOf(state.xp);
+  $("lv").textContent = `Lv.${level}`;
+  $("title").textContent = titleOf(level);
+  $("xp").textContent = `${into} / ${need} XP`;
+  $("fill").style.width = `${(into / need) * 100}%`;
+}
+
+function stamp(entry) {
+  const button = document.createElement("button"), seed = Number(entry.id.slice(1)) || 0, name = entry.copy?.name ?? entry.name;
+  button.className = seed % 3 === 0 ? "stamp oval" : "stamp";
+  button.style.setProperty("--tone", TONE[entry.rarity]);
+  button.style.setProperty("--turn", `${(seed % 25) - 12}deg`);
+  button.innerHTML = "<small></small><b></b><i></i>";
+  button.children[0].textContent = entry.country;
+  button.children[1].textContent = name.length > 12 ? `${name.slice(0, 11)}…` : name;
+  button.children[2].textContent = STARS[entry.rarity];
+  button.onclick = () => openCard(entry);
+  return button;
+}
+
+function renderCollection() {
+  const countries = new Set(state.found.map((entry) => entry.country).filter(Boolean));
+  $("stats").textContent = `発見 ${state.found.length} / ${atlas.points.length || "…"} か所 ・ ${countries.size} か国`;
+  $("counts").replaceChildren(...RARITIES.map((rarity) => {
+    const count = document.createElement("span");
+    count.style.color = `color-mix(in srgb, ${TONE[rarity]} 70%, #0b1b33)`;
+    count.textContent = `${rarity} ${state.found.filter((entry) => entry.rarity === rarity).length}`;
+    return count;
+  }));
+  $("stamps").replaceChildren(...state.found.map(stamp));
+  $("empty").hidden = state.found.length > 0;
+}
+
+async function showProgress(levelledUp) {
+  renderCollection();
+  if (levelledUp) {
+    // Fill the old level to the end, then start the new one from empty.
+    $("fill").style.width = "100%";
+    await wait(800);
+    $("fill").style.transition = "none";
+    renderLevel();
+    void $("fill").offsetWidth;
+    $("fill").style.transition = "";
+    const { level } = levelOf(state.xp);
+    $("levelup-text").textContent = `Lv.${level} ${titleOf(level)}`;
+    replay($("levelup"), "go");
+    levelUpSound();
+    navigator.vibrate?.([80, 40, 80, 40, 240]);
+    confetti("#e8c873", calm ? 40 : 160);
+  }
+  renderLevel();
+}
+
+// ---- Sound: built from short synth tones, no audio files ----
+let audio, master;
+function unlockAudio() {
+  if (!audio && window.AudioContext) {
+    audio = new AudioContext();
+    master = audio.createDynamicsCompressor(); // keeps stacked chords from clipping
+    master.connect(audio.destination);
+  }
+  audio?.resume();
+}
+function tone(frequency, startIn, length, type = "sine", volume = 0.15, endFrequency = frequency) {
+  if (!audio) return;
+  const oscillator = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + startIn;
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, at);
+  oscillator.frequency.linearRampToValueAtTime(endFrequency, at + length);
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  oscillator.connect(gain).connect(master);
+  oscillator.start(at);
+  oscillator.stop(at + length);
+}
+const hum = (step, seconds) => tone(70 + step * 45, 0, seconds, "sawtooth", 0.05, 140 + step * 160);
+const heartbeat = () => { tone(70, 0, 0.12, "sine", 0.35, 40); tone(70, 0.22, 0.12, "sine", 0.3, 40); };
+function promotionSound(step) {
+  const base = 330 * 2 ** (step * 5 / 12);
+  tone(200, 0, 0.3, "sawtooth", 0.08, 1400);
+  [1, 1.25, 1.5, 2].forEach((ratio, index) => tone(base * ratio, 0.05 + index * 0.06, 0.35, "square", 0.05 + step * 0.015));
+}
+const FANFARE = { N: [523, 784], R: [523, 659, 784], SR: [523, 659, 784, 1047], SSR: [523, 659, 784, 1047, 1319, 1568, 2093] };
+const SPARKLES = { N: 0, R: 0, SR: 6, SSR: 18 };
+function fanfare(rarity, big) {
+  const notes = FANFARE[rarity], chordAt = notes.length * 0.08;
+  notes.forEach((frequency, index) => tone(frequency, index * 0.08, 0.25, "square", 0.05));
+  notes.slice(-4).forEach((frequency) => tone(frequency, chordAt, big ? 1.6 : 0.7, "triangle", 0.12));
+  for (let index = 0; index < SPARKLES[rarity]; index++) tone(1500 + Math.random() * 2500, chordAt + index * 0.07, 0.15, "sine", 0.04);
+}
+function levelUpSound() {
+  [[392, 0], [523, 0.12], [659, 0.24], [784, 0.36]].forEach(([frequency, at]) => tone(frequency, at, 0.14, "square", 0.08));
+  [784, 988, 1175].forEach((frequency) => tone(frequency, 0.55, 1, "square", 0.06));
+}
+
+// ---- Visual effects ----
+function replay(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth; // restart the CSS animation
+  element.classList.add(className);
+}
+function flashScreen(colour) {
+  $("flash").style.background = `radial-gradient(circle, #fff8e6 0%, ${colour} 40%, #ff553366 60%, transparent 78%)`;
+  replay($("flash"), "go");
+}
+function confetti(colour, pieces) {
+  const canvas = $("confetti"), context = canvas.getContext("2d");
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const bits = Array.from({ length: pieces }, () => ({
+    x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - 0.5) * 22, vy: Math.random() * -20 - 4,
+    size: Math.random() * 8 + 4, colour: Math.random() < 0.55 ? colour : PAPER_COLOURS[Math.floor(Math.random() * PAPER_COLOURS.length)],
+  }));
+  let frames = 0;
+  (function draw() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    for (const bit of bits) {
+      bit.x += bit.vx; bit.y += bit.vy; bit.vy += 0.6;
+      context.fillStyle = bit.colour;
+      context.fillRect(bit.x, bit.y, bit.size, bit.size * 0.6);
+    }
+    if (++frames < 150) requestAnimationFrame(draw); else context.clearRect(0, 0, canvas.width, canvas.height);
+  })();
+}
+// big = the headline reveal: the rarity is slammed onto the screen and the page shakes.
+function celebrate(place, big) {
+  const rarity = place.rarity, scale = (big ? 1 : 0.3) * (calm ? 0.3 : 1);
+  flyTo(place);
+  flashScreen(TONE[rarity]);
+  fanfare(rarity, big);
+  navigator.vibrate?.(VIBRATION[rarity]);
+  confetti(TONE[rarity], Math.round(CONFETTI[rarity] * scale));
+  if (!big) return;
+  $("slam").style.setProperty("--tone", TONE[rarity]);
+  $("slam").firstElementChild.textContent = rarity;
+  replay($("slam"), "go");
+  $("main").style.setProperty("--q", QUAKE[rarity]);
+  replay($("main"), "quake");
+}
+
+// Pointer over the card, or tilting the phone, moves the SSR hologram.
+function setTilt(x, y) {
+  document.documentElement.style.setProperty("--mx", Math.min(1, Math.max(0, x)).toFixed(3));
+  document.documentElement.style.setProperty("--my", Math.min(1, Math.max(0, y)).toFixed(3));
+}
+$("card").onpointermove = (event) => {
+  const box = $("card").getBoundingClientRect();
+  setTilt((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+};
+$("card").onpointerleave = () => setTilt(0.5, 0.5);
+addEventListener("deviceorientation", (event) => {
+  if (event.gamma !== null) setTilt(0.5 + event.gamma / 60, 0.5 + (event.beta - 45) / 60);
+});
+let tiltAsked = false;
+function askTiltPermission() {
+  // iOS only lets a page read the tilt after a tap asks for it.
+  if (!tiltAsked && typeof DeviceOrientationEvent?.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {});
+  tiltAsked = true;
+}
+
+// ---- Capsule: starts white and is promoted one rarity at a time, with a pause before each step ----
+async function playCapsule(rarity) {
+  const capsule = $("capsule"), steps = RARITIES.indexOf(rarity);
+  $("stage").className = "stage on";
+  $("confirm").textContent = "";
+  capsule.dataset.tone = "N";
+  capsule.dataset.motion = "shake";
+  hum(0, 1);
+  await wait(1000);
+  for (let step = 1; step <= steps; step++) {
+    capsule.dataset.motion = "fast";
+    hum(step, (400 + step * 150) / 1000);
+    await wait(400 + step * 150);
+    capsule.dataset.motion = "still";
+    heartbeat();
+    await wait(250 + step * 100);
+    const reached = RARITIES[step];
+    capsule.dataset.tone = reached;
+    capsule.dataset.motion = "promote";
+    $("confirm").style.setProperty("--tone", TONE[reached]);
+    $("confirm").textContent = CONFIRM[reached];
+    replay($("confirm"), "go");
+    flashScreen(TONE[reached]);
+    promotionSound(step);
+    navigator.vibrate?.(Array(step).fill([70, 40]).flat());
+    await wait(400);
+  }
+}
+async function openCapsule() {
+  $("capsule").dataset.motion = "open";
+  tone(150, 0, 0.6, "sawtooth", 0.08, 1800);
+  tone(2400, 0.25, 0.4, "triangle", 0.05, 3200); // the crack of light
+  await wait(650);
+  $("stage").className = "stage";
+}
+
+// ---- Card ----
+let shownId = null;
+const copyRequests = new Map();
+
+function kmFromSapporo({ lat, lon }) {
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const a = Math.sin(rad(lat - SAPPORO.lat) / 2) ** 2 +
+            Math.cos(rad(SAPPORO.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lon - SAPPORO.lon) / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.sqrt(a)));
+}
+
+// Resolves when the photo is ready or after 2.5 s, whichever comes first, so a slow photo never holds up the reveal.
+function loadImage(url) {
+  return new Promise((done) => {
+    if (!url) return done();
+    const image = new Image();
+    image.onload = image.onerror = done;
+    image.src = url;
+    setTimeout(done, 2500);
+  });
+}
+
+function badge(className, text) {
+  const element = document.createElement("span");
+  element.className = `badge ${className}`;
+  element.textContent = text;
+  return element;
+}
+
+function showCard(entry, pullResult) {
+  shownId = entry.id;
+  const card = $("card"), photo = $("photo");
+  $("card-wrap").hidden = false;
+  $("card-wrap").style.setProperty("--tone", TONE[entry.rarity]);
+  $("card-wrap").style.setProperty("--rays", RAYS[entry.rarity]);
+  card.className = "card";
+  void card.offsetWidth; // replays the rise animation
+  card.className = `card ${entry.rarity}`;
+  photo.classList.remove("loaded");
+  photo.hidden = !entry.image;
+  photo.alt = entry.name;
+  photo.src = entry.image || "";
+  photo.decode().then(() => photo.classList.add("loaded"), () => {});
+  $("badges").replaceChildren(...(pullResult ? [pullResult.isNew && badge("new", "NEW"), badge("gain", `+${pullResult.gain} XP`)].filter(Boolean) : []));
+  $("rank").textContent = STARS[entry.rarity];
+  $("where").textContent = entry.country || "—";
+  $("distance").textContent = `${kmFromSapporo(entry).toLocaleString()} km`;
+  $("facts").textContent = `${entry.languages}の言語で紹介されている場所`;
+  $("go").href = `https://www.google.com/maps/search/?api=1&query=${entry.lat},${entry.lon}`;
+  fillCopy(entry);
+  ensureCopy(entry);
+}
+
+function fillCopy(entry) {
+  const waiting = entry.copyFailed ? "紹介文を用意できませんでした。もう一度開くと書き直します。" : "紹介文を書いています…";
+  const copy = entry.copy ?? { name: entry.name, catch: "", story: waiting, todo: "" };
+  $("name").textContent = copy.name;
+  $("label").textContent = copy.name === entry.name ? "" : entry.name;
+  $("catch").textContent = copy.catch;
+  $("story").textContent = copy.story;
+  $("story").classList.toggle("writing", !entry.copy && !entry.copyFailed);
+  $("todo").hidden = !copy.todo;
+  $("todo").textContent = `やること：${copy.todo}`;
+}
+
+// Asks the model for the Japanese text once per place; the result is kept in the collection.
+function ensureCopy(entry) {
+  if (entry.copy) return;
+  if (!copyRequests.has(entry.id)) {
+    delete entry.copyFailed;
+    copyRequests.set(entry.id, fetch(`/api/copy?id=${encodeURIComponent(entry.id)}`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.status))))
+      .then((copy) => { entry.copy = copy; save(); renderCollection(); })
+      .catch(() => { entry.copyFailed = true; })
+      .finally(() => copyRequests.delete(entry.id)));
+  }
+  copyRequests.get(entry.id).then(() => { if (shownId === entry.id) fillCopy(entry); });
+}
+
+function openCard(entry, pullResult) {
+  showCard(entry, pullResult);
+  $("card-wrap").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+}
+
+// ---- 10-pull grid ----
+let unflipped = []; // tiles of the last 10-pull not yet turned over
+
+function flipTile(tile, big) {
+  const place = tile.place, result = record(place);
+  unflipped = unflipped.filter((other) => other !== tile);
+  tile.entry = result.entry;
+  tile.classList.add("flipped");
+  const front = tile.querySelector(".front"), rarity = document.createElement("b"), name = document.createElement("small");
+  rarity.textContent = place.rarity;
+  name.textContent = place.name;
+  front.append(rarity, name, ...(result.isNew ? [badge("new", "NEW")] : []));
+  celebrate(place, big);
+  $("flip-all").hidden = unflipped.length === 0;
+  setTimeout(() => showProgress(result.levelledUp), big ? 1200 : 300);
+}
+
+function showTen(places, best) {
+  $("card-wrap").hidden = true;
+  $("grid-wrap").hidden = false;
+  $("flip-all").hidden = false;
+  unflipped = places.map((place) => {
+    const tile = document.createElement("button");
+    tile.className = `tile ${place.rarity}`;
+    tile.style.setProperty("--tone", TONE[place.rarity]);
+    tile.place = place;
+    tile.innerHTML = `<div class="face back">旅</div><div class="face front"></div>`;
+    const image = document.createElement("img");
+    image.alt = "";
+    image.onerror = () => image.remove();
+    image.src = place.image || "";
+    tile.querySelector(".front").append(image);
+    tile.onclick = () => (tile.entry ? openCard(tile.entry) : flipTile(tile, place.rarity === best));
+    return tile;
+  });
+  $("grid").replaceChildren(...unflipped);
+  $("grid-wrap").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+}
+
+const highest = (places) => RARITIES[Math.max(...places.map((place) => RARITIES.indexOf(place.rarity)))];
+
+// Flips the rest in rising rarity so the best ones come last.
+async function flipAll() {
+  const best = highest(unflipped.map((tile) => tile.place));
+  const order = [...unflipped].sort((a, b) => RARITIES.indexOf(a.place.rarity) - RARITIES.indexOf(b.place.rarity));
+  $("flip-all").hidden = true;
+  for (const tile of order) {
+    if (tile.entry) continue;
+    const big = tile.place.rarity === best;
+    flipTile(tile, big);
+    await wait(big ? 1300 : 220);
+  }
+}
+$("flip-all").onclick = flipAll;
+
+// Tiles left face-down still count: they are added before the next pull or when the page closes.
+function keepUnflipped() {
+  const levelledUp = unflipped.map((tile) => record(tile.place).levelledUp).some(Boolean);
+  unflipped = [];
+  return levelledUp;
+}
+addEventListener("pagehide", keepUnflipped);
+
+// ---- Pulls ----
+async function draw(count) {
+  const response = await fetch(`/api/gacha?count=${count}`);
+  if (!response.ok) throw new Error(`server ${response.status}`);
+  return response.json();
+}
+
+async function pullOne() {
+  const [place] = await draw(1);
+  const photoReady = loadImage(place.image);
+  await playCapsule(place.rarity);
+  await photoReady;
+  await openCapsule();
+  $("grid-wrap").hidden = true;
+  const result = record(place);
+  celebrate(place, true);
+  await wait(calm ? 0 : 450); // let the rarity land before the card settles
+  openCard(result.entry, result);
+  await wait(800);
+  showProgress(result.levelledUp);
+}
+
+async function pullTen() {
+  const places = await draw(10);
+  places.forEach((place) => loadImage(place.image));
+  const best = highest(places);
+  await playCapsule(best);
+  await openCapsule();
+  flashScreen(TONE[best]);
+  showTen(places, best);
+}
+
+const PULLS = { 1: pullOne, 10: pullTen };
+const pullButtons = document.querySelectorAll("[data-pull]");
+async function pull(count) {
+  unlockAudio();
+  askTiltPermission();
+  showProgress(keepUnflipped());
+  $("error").textContent = "";
+  pullButtons.forEach((button) => { button.disabled = true; });
+  try {
+    await PULLS[count]();
+    document.body.classList.add("played");
+  } catch (error) {
+    $("stage").className = "stage";
+    $("error").textContent = `うまく引けませんでした。もう一度どうぞ。（${error.message}）`;
+  } finally {
+    pullButtons.forEach((button) => { button.disabled = false; });
+  }
+}
+pullButtons.forEach((button) => { button.onclick = () => pull(button.dataset.pull); });
+
+renderLevel();
+renderCollection();
+fetch("/api/map").then((response) => response.json()).then((points) => {
+  atlas.points = points;
+  renderCollection();
+}).catch(() => {});
+</script>
+</body>
+</html>

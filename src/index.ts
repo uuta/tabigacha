@@ -6,6 +6,7 @@ import places from "../data/places.json";
 
 interface Env {
   OPENROUTER_API_KEY: string;
+  ASSETS: Fetcher;
 }
 
 type Place = { id: string; name: string; kind: string; country: string; lat: number; lon: number; image: string; links: number };
@@ -128,6 +129,27 @@ function drawPlaces(count: number): Place[] {
   return indexes.slice(0, count).map((index) => list[index]);
 }
 
+const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// Link previews for a shared place: the page's own og/twitter tags are swapped for the place's (data label only, no model call).
+function withLinkPreview(page: Response, place: Place, pageUrl: string): Response {
+  const title = `${place.name}｜脳汁ジャーニー`;
+  const tags: [string, string, string][] = [
+    ["property", "og:title", title],
+    ["property", "og:description", `${place.country || "世界"}・${rarityOf.get(place.id)}・世界遺産ガチャで引いた場所`],
+    ["property", "og:image", place.image ? `${place.image.replace("http://", "https://")}?width=1200` : ""],
+    ["property", "og:url", pageUrl],
+    ["property", "og:type", "website"],
+    ["name", "twitter:card", "summary_large_image"],
+  ];
+  const meta = tags.filter(([, , content]) => content).map(([kind, key, content]) => `<meta ${kind}="${key}" content="${escapeAttribute(content)}">`).join("\n");
+  return new HTMLRewriter()
+    .on("title", { element: (element) => { element.setInnerContent(title); } })
+    .on('meta[property^="og:"], meta[name^="twitter:"]', { element: (element) => { element.remove(); } })
+    .on("head", { element: (element) => { element.append(meta, { html: true }); } })
+    .transform(page);
+}
+
 // One copy per place, kept in the edge cache so a place that comes up again answers at once.
 async function copyResponse(env: Env, ctx: ExecutionContext, request: Request, id: string | null): Promise<Response> {
   const place = id ? byId.get(id) : undefined;
@@ -157,6 +179,16 @@ export default {
     // Every place as [lat, lon] for the background dot map; its length is the total for "発見 n / total".
     if (url.pathname === "/api/map") return Response.json(mapPoints, { headers: { "Cache-Control": "public, max-age=3600" } });
     if (url.pathname === "/api/rarity") return Response.json(rarityTable);
+    if (url.pathname === "/api/place") {
+      const place = byId.get(url.searchParams.get("id") ?? "");
+      return place ? Response.json(cardOf(place)) : Response.json({ error: "unknown place" }, { status: 404 });
+    }
+    // A shared place link (/p/<QID>) is the same single page; the page reads the path and shows that place.
+    if (url.pathname.startsWith("/p/")) {
+      const page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+      const place = byId.get(url.pathname.slice(3));
+      return place ? withLinkPreview(page, place, url.href) : page;
+    }
     if (url.pathname === "/api/copy") return copyResponse(env, ctx, request, url.searchParams.get("id"));
     return Response.json({ error: "not found" }, { status: 404 });
   },

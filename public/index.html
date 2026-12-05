@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd23f">
 <title>脳汁ジャーニー</title>
+<meta name="description" content="ボタン一つで世界遺産が一つ当たる旅ガチャ。行き先が決まらないなら、世界から一つ引こう。">
+<meta property="og:title" content="脳汁ジャーニー">
+<meta property="og:description" content="ボタン一つで世界遺産が一つ当たる旅ガチャ。行き先が決まらないなら、世界から一つ引こう。">
+<meta property="og:url" content="https://tabigacha.nightrage-metal66.workers.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -211,6 +217,16 @@
             font-size: 13px; font-weight: 900; line-height: 1.25; text-align: center; text-decoration: none; color: var(--navy); }
   .action:active { background: #0b1b331a; }
   .action[hidden] { display: none; }
+  .actions { flex-wrap: wrap; }
+  .action.share { flex-basis: 100%; color: var(--verm); border-color: var(--verm); background: none; }
+  /* Landing on someone's shared link: a banner above their card, and a way to start pulling yourself */
+  .shared { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 10px 12px;
+            border: 3px solid var(--navy); border-radius: 14px; background: var(--surface); box-shadow: 4px 5px 0 var(--navy); }
+  .shared p { margin: 0; font-weight: 900; }
+  .shared .btn { flex: 0 0 auto; min-height: 52px; padding: 0 16px; font-size: 20px; }
+  .toast { position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0; padding: 10px 18px; border-radius: 99px;
+           color: var(--paper); background: var(--navy); font-weight: 900; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.on { opacity: 1; }
   .stub { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; padding: 14px 16px 6px; border-top: 2px dashed #0b1b3355; }
   .stub::before, .stub::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); }  /* punched holes */
   .stub::before { left: -11px; } .stub::after { right: -11px; }
@@ -316,6 +332,7 @@
     <button id="flip-all" class="flip-all">全部めくる</button>
   </section>
 
+  <div id="shared" class="shared" hidden><p>だれかが引いた場所</p><button id="pull-yourself" class="btn one">自分も回す</button></div>
   <div id="card-wrap" class="card-wrap" hidden>
     <div class="rays"></div>
     <article id="card" class="card">
@@ -339,6 +356,7 @@
             <a id="street" class="action" target="_blank" rel="noopener">ストリートビューで歩く</a>
             <a id="go" class="action" target="_blank" rel="noopener">地図で見る</a>
             <a id="wiki" class="action" target="_blank" rel="noopener">Wikipediaで読む</a>
+            <button id="share" class="action share">共有</button>
           </div>
         </div>
         <div class="stub">
@@ -379,6 +397,7 @@
 <div id="slam" class="slam"><span></span></div>
 <div id="levelup" class="levelup"><div><b>LEVEL UP!</b><span id="levelup-text"></span></div></div>
 <canvas id="confetti"></canvas>
+<div id="toast" class="toast" role="status"></div>
 
 <script>
 const RARITIES = ["N", "R", "SR", "SSR"]; // rarest last; the capsule climbs this ladder one step at a time
@@ -1079,10 +1098,63 @@ function ensureCopy(entry) {
   copyRequests.get(entry.id).then(() => { if (shownEntry?.id === entry.id) fillCopy(entry); });
 }
 
+// Opening a card from a pull, a 10-pull tag or a stamp gives it its own URL, /p/<QID>.
 function openCard(entry, pullResult) {
   showCard(entry, pullResult);
   $("card-wrap").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  goTo(`/p/${entry.id}`);
 }
+const goTo = (path) => { if (location.pathname !== path) history.pushState(null, "", path); };
+
+// ---- Routes: "/" is home, "/p/<QID>" shows that place. Used on load (landing = someone's shared link) and on back/forward. ----
+const PLACE_PATH = /^\/p\/(Q\d+)$/;
+function closeCard() {
+  shownEntry = null;
+  $("card-wrap").hidden = true;
+  $("shared").hidden = true;
+}
+async function route(landing = false) {
+  const id = location.pathname.match(PLACE_PATH)?.[1];
+  if (!id) {
+    closeCard();
+    if (location.pathname !== "/") history.replaceState(null, "", "/"); // malformed /p/… links land on home
+    return;
+  }
+  if (shownEntry?.id === id) return;
+  // A place you own shows your stored copy; anyone else's is shown as is, without adding it or granting XP.
+  const place = state.found.find((entry) => entry.id === id) ?? (await fetch(`/api/place?id=${id}`).then((response) => (response.ok ? response.json() : null), () => null));
+  if (!place) {
+    history.replaceState(null, "", "/"); // unknown place: plain home
+    return route();
+  }
+  showCard(place);
+  $("shared").hidden = !landing;
+  if (landing) say("shared");
+}
+addEventListener("popstate", () => route());
+$("pull-yourself").onclick = () => {
+  goTo("/");
+  route();
+  scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+};
+
+// ---- Share: the system share sheet where there is one, otherwise copy the link ----
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("on");
+  clearTimeout($("toast").hideTimer);
+  $("toast").hideTimer = setTimeout(() => $("toast").classList.remove("on"), 1800);
+}
+$("share").onclick = async () => {
+  const entry = shownEntry, url = `${location.origin}/p/${entry.id}`;
+  const text = `脳汁ジャーニーで ${entry.rarity}「${entry.copy?.name ?? entry.name}」(${entry.country}) を引いた！`;
+  try {
+    if (navigator.share) await navigator.share({ title: "脳汁ジャーニー", text, url });
+    else await navigator.clipboard.writeText(url).then(() => toast("リンクをコピーしました"));
+  } catch (error) {
+    if (error.name !== "AbortError") toast("共有できませんでした"); // a cancelled share sheet is not an error
+  }
+};
 
 // ---- 10-pull grid ----
 let unflipped = []; // tiles of the last 10-pull not yet turned over
@@ -1214,6 +1286,8 @@ document.querySelectorAll("[data-help]").forEach((button) => { button.onclick = 
 const PULLS = { 1: pullOne, 10: pullTen };
 const pullButtons = document.querySelectorAll("[data-pull]");
 async function pull(count) {
+  goTo("/"); // "もう一回" leaves the current place's URL; the new card gets its own
+  $("shared").hidden = true;
   unlockAudio();
   if (locateOnFirstPull) locate();
   locateOnFirstPull = false;
@@ -1237,6 +1311,7 @@ pullButtons.forEach((button) => { button.onclick = () => pull(button.dataset.pul
 renderLevel();
 renderCollection();
 locateOnLoad();
+route(true);
 fetch("/api/map").then((response) => response.json()).then((points) => {
   atlas.points = points;
   renderCollection();

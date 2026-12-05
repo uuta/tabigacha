@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250" width="240" height="250">
+  <!-- 脳みそ君 (idle pose), extracted from public/index.html brainSvg() -->
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="5" dy="7" stdDeviation="0" flood-color="#0b1b33" flood-opacity="1"/>
+    </filter>
+  </defs>
+  <rect width="240" height="250" fill="#ffd23f"/>
+  <g filter="url(#shadow)" stroke="#0b1b33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 196 L96 220 M140 196 L144 220" fill="none"/>
+    <ellipse cx="88" cy="223" rx="13" ry="7" fill="#0b1b33"/><ellipse cx="152" cy="223" rx="13" ry="7" fill="#0b1b33"/>
+    <path d="M48 140 q-16 -30 10 -50 q0 -30 32 -32 q16 -20 40 -8 q24 -12 40 8 q30 4 26 34 q22 22 4 50 q4 28 -26 30 q-14 20 -40 10 q-22 14 -42 -2 q-30 4 -34 -24 q-14 -4 -10 -16z" fill="#ff5533"/>
+    <path d="M120 50 q-10 18 4 34 q-12 16 0 30 M70 92 q16 -4 22 10 M164 86 q-18 0 -20 16 M66 160 q14 -12 30 -2 M176 152 q-16 -12 -28 0 M150 178 q-4 -12 8 -18 M88 180 q4 -14 -8 -20" fill="none" stroke-width="3.5"/>
+    <path d="M74 70 q10 -6 18 -4" fill="none" stroke="none"/>
+    <path d="M50 150 q-18 6 -14 26" fill="none"/><path d="M190 150 q18 6 14 26" fill="none"/>
+    <ellipse cx="98" cy="124" rx="14" ry="17" fill="#fdf6e3"/><ellipse cx="142" cy="124" rx="14" ry="17" fill="#fdf6e3"/>
+    <circle cx="100" cy="120" r="8" fill="#0b1b33" stroke="none"/><circle cx="144" cy="120" r="8" fill="#0b1b33" stroke="none"/>
+    <circle cx="103" cy="116" r="3" fill="#fdf6e3" stroke="none"/><circle cx="147" cy="116" r="3" fill="#fdf6e3" stroke="none"/>
+    <path d="M106 150 q14 14 28 0" fill="#0b1b33"/>
+    <path d="M128 156 q-5 10 0 14 q5 -4 0 -14z" fill="#fdf6e3"/>
+    <g transform="rotate(-6 120 186)"><rect x="96" y="172" width="48" height="30" rx="5" fill="#0b1b33"/>
+      <circle cx="120" cy="187" r="7" fill="none" stroke="#fdf6e3" stroke-width="2.5"/></g>
+    <circle cx="38" cy="180" r="9" fill="#ff5533"/><circle cx="202" cy="180" r="9" fill="#ff5533"/>
+  </g>
+</svg>

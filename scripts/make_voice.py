@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Voice the mascot (脳みそ君) lines with ElevenLabs text-to-speech.
 
-    set -a; . ~/dotfiles/.config/elevenlabs/.env; set +a
+    export ELEVENLABS_API_KEY=...   # set it in your shell; never commit it
     python3 scripts/make_voice.py [--force] [id ...]
 
 Reads public/voice/lines.json and writes public/voice/<id>.mp3 at normal pitch

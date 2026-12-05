@@ -35,6 +35,8 @@
   button[disabled] { filter: saturate(.4) brightness(.8); cursor: default; }
 
   /* Passport header line with the level */
+  .mute { margin-left: 10px; padding: 4px 10px; border: 2px solid #0b1b33; border-radius: 999px; background: #fffdf5; color: #0b1b33; font-family: inherit; font-weight: 700; font-size: 12px; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+  .mute[aria-pressed="true"] { background: #0b1b33; color: #fffdf5; }
   .level { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
            background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); text-align: left; border-bottom: 3px solid var(--navy); }
   .level-row { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
@@ -319,7 +321,7 @@
 <canvas id="atlas"></canvas>
 <main id="main">
   <header class="level">
-    <div class="level-row"><span class="pp">旅券</span><span id="lv" class="lv"></span><span id="title" class="title"></span><span id="xp" class="xp"></span></div>
+    <div class="level-row"><span class="pp">旅券</span><span id="lv" class="lv"></span><span id="title" class="title"></span><span id="xp" class="xp"></span><button id="mute" class="mute" type="button"></button></div>
     <div class="track"><div id="fill" class="fill"></div></div>
   </header>
 
@@ -741,17 +743,32 @@ async function showProgress(levelledUp) {
 }
 
 // ---- Sound: ElevenLabs files in /sfx when they exist (see scripts/make_sfx.py), short synth tones otherwise ----
-let audio, master;
+let audio, master, output;
+let muted = localStorage.muted === "1";
 const sfxBuffers = new Map();
 function unlockAudio() {
   if (!audio && window.AudioContext) {
     audio = new AudioContext();
     master = audio.createDynamicsCompressor(); // keeps stacked chords from clipping
-    master.connect(audio.destination);
+    output = audio.createGain(); // the one switch for sound on/off
+    master.connect(output).connect(audio.destination);
+    showMuted();
     loadSfx();
   }
   audio?.resume();
 }
+function showMuted() {
+  if (output) output.gain.value = muted ? 0 : 1;
+  $("mute").textContent = muted ? "音 OFF" : "音 ON";
+  $("mute").setAttribute("aria-pressed", String(muted));
+}
+$("mute").onclick = () => {
+  muted = !muted;
+  localStorage.muted = muted ? "1" : "0";
+  unlockAudio();
+  showMuted();
+};
+showMuted();
 // Generated files come out at very different levels; bring each one's peak to the same height.
 function levelGain(buffer) {
   let peak = 0;

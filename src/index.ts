@@ -179,6 +179,13 @@ export default {
     // Every place as [lat, lon] for the background dot map; its length is the total for "発見 n / total".
     if (url.pathname === "/api/map") return Response.json(mapPoints, { headers: { "Cache-Control": "public, max-age=3600" } });
     if (url.pathname === "/api/rarity") return Response.json(rarityTable);
+    // Roughly where the connection comes from (Cloudflare's estimate, rounded to about 10 km), for distances
+    // before the visitor shares a position. Answered to the visitor only; nothing is stored.
+    if (url.pathname === "/api/where") {
+      const { latitude, longitude } = (request as { cf?: { latitude?: string; longitude?: string } }).cf ?? {};
+      const area = latitude && longitude ? { lat: Math.round(Number(latitude) * 10) / 10, lon: Math.round(Number(longitude) * 10) / 10 } : null;
+      return Response.json(area, { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/place") {
       const place = byId.get(url.searchParams.get("id") ?? "");
       return place ? Response.json(cardOf(place)) : Response.json({ error: "unknown place" }, { status: 404 });

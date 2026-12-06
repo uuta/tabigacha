@@ -424,7 +424,7 @@ const RAYS = { N: 0.15, R: 0.35, SR: 0.6, SSR: 0.85 };
 const VIBRATION = { N: [30], R: [60, 40, 60], SR: [80, 50, 80, 50, 160], SSR: [100, 60, 100, 60, 100, 60, 400] };
 const TITLES = [[1, "旅人見習い"], [3, "駆け出しの旅人"], [5, "週末トラベラー"], [8, "バックパッカー"], [12, "世界遺産ハンター"],
                 [17, "大陸わたり"], [23, "秘境の探検家"], [30, "地球の案内人"], [40, "世界の旅人"]];
-const SAPPORO = { lat: 43.0621, lon: 141.3544, label: "札幌" };
+const TOKYO = { lat: 35.6812, lon: 139.7671, label: "東京" }; // the origin only when nothing is known about where the visitor is
 const STORE_KEY = "tabigacha";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -998,13 +998,15 @@ function showView(view) {
 document.querySelectorAll("[data-view]").forEach((button) => { button.onclick = () => showView(button.dataset.view); });
 const copyRequests = new Map();
 
-// ---- Where distances and map arcs start: the user's position once they allow it, Sapporo otherwise ----
-// The position stays in this page; it is never sent to the server.
+// ---- Where distances and map arcs start ----
+// Best known first: the device's position once the user allows it, else the rough area the server sees the
+// connection coming from (/api/where), else Tokyo. The device's position stays in this page.
 const LOCATION_OPT_IN = "tabigacha.location"; // set once the user has allowed their location
-let here = null;
+let here = null; // the device's position, after the user allowed it
+let nearby = null; // the rough area of the connection
 let canAskLocation = "geolocation" in navigator;
 let locateOnFirstPull = false;
-const origin = () => here ?? SAPPORO;
+const origin = () => here ?? nearby ?? TOKYO;
 
 function locate() {
   navigator.geolocation.getCurrentPosition(
@@ -1014,7 +1016,7 @@ function locate() {
       renderOrigin();
     },
     () => {
-      canAskLocation = false; // keep Sapporo and stop offering for this visit
+      canAskLocation = false; // keep the rough origin and stop offering for this visit
       renderOrigin();
     },
     { enableHighAccuracy: false, maximumAge: 60 * 60 * 1000, timeout: 20000 },
@@ -1027,6 +1029,12 @@ async function locateOnLoad() {
   canAskLocation &&= state !== "denied";
   locateOnFirstPull = canAskLocation && state !== "granted" && localStorage[LOCATION_OPT_IN] === "1";
   if (canAskLocation && state === "granted") locate();
+}
+async function locateRoughly() {
+  const area = await fetch("/api/where").then((response) => response.json(), () => null);
+  if (!area) return;
+  nearby = { ...area, label: "現在地付近" };
+  renderOrigin();
 }
 function renderOrigin() {
   $("origin-label").textContent = `${origin().label}から`;
@@ -1339,6 +1347,7 @@ pullButtons.forEach((button) => { button.onclick = () => pull(button.dataset.pul
 
 renderLevel();
 renderCollection();
+locateRoughly();
 locateOnLoad();
 if (PLACE_PATH.test(location.pathname)) history.replaceState({ shared: true }, "", location.pathname); // arrived on a shared link
 route();

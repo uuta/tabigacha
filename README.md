@@ -4,7 +4,7 @@
 
 「回す」で脳みそ君が脳汁を噴き、実在の世界遺産を一つカードで出すガチャ。
 
-デモ: https://tabigacha.nightrage-metal66.workers.dev
+デモ: https://noujiru.uutaa.cc
 
 ## スクリーンショット
 
